@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace EKeyManager.Backend.Tests;
@@ -17,6 +18,20 @@ public class HealthTests(WebApplicationFactory<Program> factory) : IClassFixture
         var inhalt = await antwort.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         Assert.Equal("ok", inhalt.GetProperty("status").GetString());
         Assert.False(string.IsNullOrWhiteSpace(inhalt.GetProperty("version").GetString()));
+    }
+
+    [Fact]
+    public async Task Ohne_konfigurierte_Datenbank_meldet_nur_deren_Pruefung_503()
+    {
+        // Ausdrücklich leer, damit lokale User Secrets den Test nicht beeinflussen.
+        await using var ohneDatenbank = factory.WithWebHostBuilder(host => host.UseSetting("ConnectionStrings:Ekey", ""));
+        var client = ohneDatenbank.CreateClient();
+
+        var datenbank = await client.GetAsync("/health/datenbank", TestContext.Current.CancellationToken);
+        var health = await client.GetAsync("/health", TestContext.Current.CancellationToken);
+
+        await Problem.Pruefen(datenbank, HttpStatusCode.ServiceUnavailable, "datenbank_nicht_konfiguriert");
+        Assert.Equal(HttpStatusCode.OK, health.StatusCode);
     }
 
     [Fact]

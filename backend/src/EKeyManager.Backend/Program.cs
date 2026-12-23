@@ -1,4 +1,5 @@
 using System.Reflection;
+using EKeyManager.Backend.Datenbank;
 using EKeyManager.Backend.Infrastructure;
 
 var version = Assembly.GetExecutingAssembly()
@@ -9,13 +10,29 @@ var version = Assembly.GetExecutingAssembly()
 // (Abschnitte mit doppeltem Unterstrich getrennt). Geheimnisse nie in appsettings.json.
 var builder = WebApplication.CreateBuilder(args);
 builder.AddGrundgeruest();
+builder.AddDatenbank();
+
+var migrieren = args is ["migrieren"];
+if (migrieren)
+{
+    // Der Befehl meldet sein Ergebnis selbst. EF gäbe zusätzlich jedes SQL aus, auch erwartete Fehler.
+    builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.None);
+}
 
 var app = builder.Build();
+
+if (migrieren)
+{
+    return await app.Migrieren();
+}
+
 app.UseGrundgeruest();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok", version }));
+app.MapDatenbankHealth();
 
 app.Run();
+return 0;
 
 /// <summary>Sichtbar für die WebApplicationFactory der Tests.</summary>
 public partial class Program;

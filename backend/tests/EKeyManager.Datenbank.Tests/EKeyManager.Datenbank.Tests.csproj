@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
     <PackageReference Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageReference Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
@@ -17,6 +17,10 @@
     <Content Include="../../../db.sql" Link="Sql/db.sql" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../sql/konsistenzpruefung.sql" Link="Sql/konsistenzpruefung.sql" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="kasse.sql" Link="Sql/kasse.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/EKeyManager.Backend/EKeyManager.Backend.csproj" />
   </ItemGroup>
 
 </Project>

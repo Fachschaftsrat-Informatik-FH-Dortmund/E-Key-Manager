@@ -11,6 +11,11 @@ public static class Grundgeruest
         builder.Services.AddSingleton<IProblemDetailsWriter, ProblemDetailsTrotzAcceptHeader>();
         builder.Services.AddExceptionHandler<FehlerHandler>();
 
+        // Im Code statt in appsettings.json: Die Datei fehlt, wenn der Dienst aus einem anderen
+        // Ordner startet. ASP.NET Core protokolliert dann jede Anfrage mit Pfad und Query.
+        builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+        builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+
         // Schreibt sonst bei Fehlern nach Beginn der Antwort den Ausnahmetext ins Protokoll.
         // Diese Fälle protokolliert AnfrageProtokoll ohne Text.
         builder.Logging.AddFilter("Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware", LogLevel.None);

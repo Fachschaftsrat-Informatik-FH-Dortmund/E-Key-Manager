@@ -12,19 +12,37 @@ namespace EKeyManager.Datenbank.Tests;
 /// </summary>
 public sealed class PostgresServer : IAsyncLifetime
 {
-    private const string Vorlage = "ekey_vorlage";
-    private readonly PostgreSqlContainer container = new PostgreSqlBuilder("postgres:16").Build();
-    private int zaehler;
+    private const string Bestand = "ekey_vorlage", BestandMigriert = "ekey_vorlage_migriert";
+    private static int zaehler;
+    private readonly PostgreSqlContainer container;
+    private readonly string vorlage;
+
+    public PostgresServer()
+        : this(new PostgreSqlBuilder("postgres:16").Build(), Bestand)
+    {
+    }
+
+    private PostgresServer(PostgreSqlContainer container, string vorlage)
+    {
+        this.container = container;
+        this.vorlage = vorlage;
+    }
+
+    /// <summary>Derselbe Server, aber neue Datenbanken haben bereits alle Migrationen.</summary>
+    public PostgresServer Migriert => new(container, BestandMigriert);
 
     public async ValueTask InitializeAsync()
     {
         await container.StartAsync(TestContext.Current.CancellationToken);
-        await Ausfuehren("postgres", $"CREATE DATABASE {Vorlage}");
-        await Ausfuehren(Vorlage, await Datei("kasse.sql"));
-        await Ausfuehren(Vorlage, await Datei("db.sql"));
+        await Ausfuehren("postgres", $"CREATE DATABASE {Bestand}");
+        await Ausfuehren(Bestand, await Datei("kasse.sql"));
+        await Ausfuehren(Bestand, await Datei("db.sql"));
         // db.sql legt Beispieldaten an, die Tests beginnen leer und mit Ausleihe Nr. 1.
-        await Ausfuehren(Vorlage,
+        await Ausfuehren(Bestand,
             """TRUNCATE ekey, student, ausleihe, "Einnahmen", "Ausgaben" RESTART IDENTITY""");
+
+        await Ausfuehren("postgres", $"CREATE DATABASE {BestandMigriert} TEMPLATE {Bestand}");
+        await new TestDatenbank(Verbindung(BestandMigriert)).Migrieren();
     }
 
     public ValueTask DisposeAsync() => container.DisposeAsync();
@@ -32,7 +50,15 @@ public sealed class PostgresServer : IAsyncLifetime
     public async Task<TestDatenbank> NeueDatenbank()
     {
         var name = $"test_{Interlocked.Increment(ref zaehler)}";
-        await Ausfuehren("postgres", $"CREATE DATABASE {name} TEMPLATE {Vorlage}");
+        await Ausfuehren("postgres", $"CREATE DATABASE {name} TEMPLATE {vorlage}");
+        return new TestDatenbank(Verbindung(name));
+    }
+
+    /// <summary>Eine Datenbank ganz ohne Tabellen.</summary>
+    public async Task<TestDatenbank> LeereDatenbank()
+    {
+        var name = $"leer_{Interlocked.Increment(ref zaehler)}";
+        await Ausfuehren("postgres", $"CREATE DATABASE {name}");
         return new TestDatenbank(Verbindung(name));
     }
 

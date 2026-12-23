@@ -21,6 +21,9 @@ backend (neu, ASP.NET Core auf .NET 10)
 - dotnet run --project src/EKeyManager.Backend
 - Prüfen: http://localhost:5080/health
 - Tests: dotnet test (die Datenbanktests brauchen laufendes Docker)
+- Datenbank: `ConnectionStrings__Ekey` als Umgebungsvariable oder User Secret `ConnectionStrings:Ekey`. Ohne sie startet der Dienst, `/health` antwortet, `/health/datenbank` meldet 503
+- Migrationen laufen nie beim Start, sondern nur bewusst: `dotnet run --project src/EKeyManager.Backend -- migrieren` (auf dem Server `dotnet EKeyManager.Backend.dll migrieren`). Voraussetzung ist eine Datenbank aus `db.sql`. Vor der Produktivdatenbank: Backup, Schema mit `db.sql` abgleichen, Konsistenzprüfung
+- Neue Migration: `dotnet tool restore`, dann `dotnet ef migrations add <Name> --project src/EKeyManager.Backend -o Datenbank/Migrationen`
 - Widersprüche im Datenbestand suchen: [konsistenzpruefung.sql](backend/sql/konsistenzpruefung.sql), liest nur
 - Einstellungen kommen aus Umgebungsvariablen (`Abschnitt__Name`), Geheimnisse lokal aus User Secrets:
   `dotnet user-secrets set "Abschnitt:Name" "Wert" --project src/EKeyManager.Backend`
