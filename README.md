@@ -14,6 +14,18 @@ vertragseite
 - npm install
 - node app.js
 
+backend (neu, ASP.NET Core auf .NET 10)
+- ersetzt schrittweise `restapi`, siehe [Umbauplan](docs/umbauplan.md). Bisher nur `/health`
+- Voraussetzung: [.NET-10-SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- cd backend
+- dotnet run --project src/EKeyManager.Backend
+- Prüfen: http://localhost:5080/health
+- Tests: dotnet test
+- Einstellungen kommen aus Umgebungsvariablen (`Abschnitt__Name`), Geheimnisse lokal aus User Secrets:
+  `dotnet user-secrets set "Abschnitt:Name" "Wert" --project src/EKeyManager.Backend`
+
+Die Karma-Tests in angular-frontend (`ng test`) scheitern derzeit alle und laufen deshalb nicht in der CI. Etappe 2 des Umbauplans ersetzt sie.
+
 # I need help
 - Im Wiki findest du einige Hilfreiche Seiten
 - Ansonsten Frag Jan (Graylay) oder Tobi (tobi-blazor)

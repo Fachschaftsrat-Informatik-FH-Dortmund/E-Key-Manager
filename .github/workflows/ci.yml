@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend bauen und testen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release
+
+  # Verbindlich: Jede bekannte Lücke in einem direkten oder indirekten Paket
+  # bricht ab, ebenso eine nicht erreichbare Lückendatenbank (Directory.Build.props).
+  backend-pakete:
+    name: Backend-Pakete prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet restore -p:PaketpruefungVerbindlich=true
+        working-directory: backend
+
+  frontend:
+    name: Frontend bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: angular-frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: angular-frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      # Alle 10 Karma-Tests scheitern im Bestand an fehlenden Providern. Etappe 2
+      # des Umbauplans ersetzt sie, dann gehört hier `npm test` hin.
+      - name: Hinweis auf fehlende Frontend-Tests
+        run: echo "::warning title=Frontend-Tests laufen nicht::Die 10 vorhandenen Karma-Tests scheitern und werden in Etappe 2 ersetzt (docs/umbauplan.md)."
+
+  # Nur Bericht: Der Bestand hat bereits bekannte Lücken und wird abgelöst.
+  # Das Protokoll ist öffentlich, deshalb nur Anzahlen. Einzelheiten lokal mit `npm audit`.
+  altbestand-pakete:
+    name: Pakete im Bestand (nur Bericht)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: npm audit
+        run: |
+          {
+            echo "### Bekannte Lücken im Bestand"
+            echo
+            echo "| Teil | kritisch | hoch | mittel | niedrig |"
+            echo "|---|---:|---:|---:|---:|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          teile="angular-frontend restapi vertragseite"
+          # npm audit endet bei Funden mit einem Fehler, das ist hier kein Abbruchgrund.
+          for teil in $teile; do
+            (cd "$teil" && npm audit --package-lock-only --json > "$RUNNER_TEMP/audit-$teil.json" 2>/dev/null || true) &
+          done
+          wait
+          for teil in $teile; do
+            if zeile="$(node -e '
+              const v = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).metadata.vulnerabilities;
+              console.log([v.critical, v.high, v.moderate, v.low].join(" | "));
+            ' "$RUNNER_TEMP/audit-$teil.json" 2>/dev/null)"; then
+              echo "| $teil | $zeile |" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "| $teil | nicht prüfbar | | | |" >> "$GITHUB_STEP_SUMMARY"
+              echo "::warning::npm audit lieferte für $teil kein Ergebnis."
+            fi
+          done

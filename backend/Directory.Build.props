@@ -1,0 +1,19 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Paketprüfung beim Restore, auch für indirekte Abhängigkeiten. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+  </PropertyGroup>
+
+  <!-- Eine neu gemeldete Paketlücke soll die lokale Arbeit nicht blockieren, dort bleibt
+       sie eine Warnung. Die CI setzt PaketpruefungVerbindlich=true. Dann bricht der
+       Restore ab, auch wenn die Prüfung selbst nicht möglich war (NU1900). -->
+  <PropertyGroup Condition="'$(PaketpruefungVerbindlich)' != 'true'">
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+</Project>
