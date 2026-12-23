@@ -4,5 +4,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/EKeyManager.Backend.Tests/EKeyManager.Backend.Tests.csproj" />
+    <Project Path="tests/EKeyManager.Datenbank.Tests/EKeyManager.Datenbank.Tests.csproj" />
   </Folder>
 </Solution>

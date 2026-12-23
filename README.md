@@ -20,7 +20,8 @@ backend (neu, ASP.NET Core auf .NET 10)
 - cd backend
 - dotnet run --project src/EKeyManager.Backend
 - Prüfen: http://localhost:5080/health
-- Tests: dotnet test
+- Tests: dotnet test (die Datenbanktests brauchen laufendes Docker)
+- Widersprüche im Datenbestand suchen: [konsistenzpruefung.sql](backend/sql/konsistenzpruefung.sql), liest nur
 - Einstellungen kommen aus Umgebungsvariablen (`Abschnitt__Name`), Geheimnisse lokal aus User Secrets:
   `dotnet user-secrets set "Abschnitt:Name" "Wert" --project src/EKeyManager.Backend`
 
