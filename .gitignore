@@ -45,3 +45,22 @@ Thumbs.db
 
 db.js
 serviceAccountKey.json
+
+# .NET
+/backend/**/bin/
+/backend/**/obj/
+/backend/**/TestResults/
+.vs/
+*.user
+
+# Lokale Umgebungsdateien
+.env
+.env.*
+!.env.example
+
+# Frontend-Build
+/angular-frontend/dist/
+
+# Claude Code: Worktrees und persönliche Einstellungen
+/.claude/worktrees/
+/.claude/settings.local.json
