@@ -19,6 +19,8 @@ public class DatenbankregelnTests(PostgresServer server)
     [InlineData("INSERT INTO ausleihe (matrnr, ekeyid, beginn) VALUES (9999999, 'TESTKEY1', now())", Fremdschluessel)]
     [InlineData("INSERT INTO ausleihe (matrnr, ekeyid, beginn) VALUES (1000001, 'FEHLT', now())", Fremdschluessel)]
     [InlineData("INSERT INTO ausleihe (matrnr, ekeyid, beginn) VALUES (1000001, 'TESTKEY1', NULL)", NotNull)]
+    // Der Buchungstitel enthält die Matrikelnummer und wird ohne sie NULL.
+    [InlineData("INSERT INTO ausleihe (matrnr, ekeyid, beginn) VALUES (NULL, 'TESTKEY1', now())", NotNull)]
     [InlineData("SELECT keyzurueck('FEHLT')", Ausnahme)]
     [InlineData("SELECT keyzurueck('TESTKEY1')", Ausnahme)]
     [InlineData("SELECT keyentsperren('FEHLT', NULL)", Ausnahme)]

@@ -4,7 +4,7 @@ namespace EKeyManager.Datenbank.Tests;
 /// Was die Datenbank heute zulässt, obwohl es widersprüchliche Daten erzeugt. Die Tests
 /// halten den Ist-Zustand fest und zeigen, dass die Konsistenzprüfung ihn findet. Trigger und
 /// Funktionen bleiben bis zur Umstellung unverändert, verhindern muss das neue Backend diese
-/// Fälle. Schließt eine Migration eine Lücke, wird der zugehörige Test umgedreht.
+/// Fälle. Was Migrationen schon verhindern, prüft MigrationTests.
 /// </summary>
 public class BekannteLueckenTests(PostgresServer server)
 {
@@ -96,16 +96,15 @@ public class BekannteLueckenTests(PostgresServer server)
         Assert.Equal(["ende_vor_beginn|1"], await db.Konsistenzpruefung());
     }
 
-    [Theory]
-    [InlineData("NULL, 'TESTKEY1'", new[] { "ausleihe_ohne_key_oder_student|1" })]
-    [InlineData("1000001, NULL", new[] { "ausleihe_ohne_key_oder_student|1", "einnahme_fehlt|1" })]
-    public async Task Ausleihe_ohne_Student_oder_Key_ist_moeglich(string werte, string[] befund)
+    // Ohne Student scheitert dagegen die Buchung, siehe DatenbankregelnTests.
+    [Fact]
+    public async Task Ausleihe_ohne_Key_ist_moeglich()
     {
         var db = await (await server.NeueDatenbank()).MitKey();
 
-        await db.Sql($"INSERT INTO ausleihe (matrnr, ekeyid, beginn) VALUES ({werte}, now())");
+        await db.Sql("INSERT INTO ausleihe (matrnr, ekeyid, beginn) VALUES (1000001, NULL, now())");
 
-        Assert.Equal(befund, await db.Konsistenzpruefung());
+        Assert.Equal(["ausleihe_ohne_key_oder_student|1", "einnahme_fehlt|1"], await db.Konsistenzpruefung());
     }
 
     [Theory]

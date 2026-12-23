@@ -121,7 +121,7 @@ public class PfandbuchungTests(PostgresServer server)
     public async Task Scheitert_die_Buchung_bleibt_auch_die_Ausleihe_aus()
     {
         var db = await (await server.NeueDatenbank()).MitKey();
-        await db.Sql("""INSERT INTO "Einnahmen" VALUES ('E-Ekey-1', 4, 'belegt', 25, 0, NULL, now(), now(), NULL)""");
+        await db.Sql("""INSERT INTO "Einnahmen" VALUES ('E-Ekey-1', 4, 'belegt', 25, 0, NULL, now(), now(), '')""");
 
         await TestDatenbank.AbgelehntMit("23505", () => db.Ausleihen());
 
@@ -134,7 +134,7 @@ public class PfandbuchungTests(PostgresServer server)
     {
         var db = await (await server.NeueDatenbank()).MitKey();
         await db.Ausleihen();
-        await db.Sql("""INSERT INTO "Ausgaben" VALUES ('A-Ekey-1', 15, 'belegt', 25, 0, NULL, now(), now(), NULL, 0)""");
+        await db.Sql("""INSERT INTO "Ausgaben" VALUES ('A-Ekey-1', 15, 'belegt', 25, 0, NULL, now(), now(), '', 0)""");
 
         await TestDatenbank.AbgelehntMit("23505", () => db.Zurueckgeben());
 
