@@ -13,6 +13,23 @@ public static class Fehlerformat
     /// <summary>Kennung, unter der eine Fehlerantwort im Protokoll wiederzufinden ist.</summary>
     public static string TraceId(HttpContext http) => Activity.Current?.Id ?? http.TraceIdentifier;
 
+    /// <summary>
+    /// Protokolliert nur Typen und Aufrufliste. Die Ausnahme selbst nie an den Logger geben,
+    /// sonst steht ihr Text im Protokoll.
+    /// </summary>
+    public static void Protokollieren(ILogger logger, HttpContext http, Exception exception)
+    {
+        var typen = new List<string>();
+        for (var aktuell = exception; aktuell is not null; aktuell = aktuell.InnerException)
+        {
+            typen.Add(aktuell.GetType().FullName ?? aktuell.GetType().Name);
+        }
+
+        logger.LogError(
+            "Unerwarteter Fehler {Ausnahmetypen}, TraceId {TraceId}{NeueZeile}{Aufrufliste}",
+            string.Join(" <- ", typen), TraceId(http), Environment.NewLine, exception.StackTrace);
+    }
+
     private static string StandardCode(int? status) => status switch
     {
         400 => "bad_request",
@@ -21,6 +38,7 @@ public static class Fehlerformat
         404 => "not_found",
         405 => "method_not_allowed",
         409 => "conflict",
+        413 => "payload_too_large",
         415 => "unsupported_media_type",
         429 => "rate_limited",
         >= 500 => "internal_error",
@@ -53,25 +71,29 @@ public sealed class FehlerHandler(IProblemDetailsService problemDetails, ILogger
 
         if (problem.Status >= StatusCodes.Status500InternalServerError)
         {
-            // Nur Typen und Aufrufliste. Die Ausnahme selbst nie übergeben, sonst steht ihr Text im Log.
-            logger.LogError(
-                "Unerwarteter Fehler {Ausnahmetypen}, TraceId {TraceId}{NeueZeile}{Aufrufliste}",
-                Typen(exception), Fehlerformat.TraceId(http), Environment.NewLine, exception.StackTrace);
+            Fehlerformat.Protokollieren(logger, http, exception);
         }
 
         http.Response.StatusCode = problem.Status!.Value;
         await problemDetails.WriteAsync(new ProblemDetailsContext { HttpContext = http, ProblemDetails = problem });
         return true;
     }
+}
 
-    private static string Typen(Exception exception)
+/// <summary>
+/// Springt ein, wenn der Aufrufer laut Accept-Header kein JSON erwartet, etwa beim Abruf
+/// eines PDF. ASP.NET Core schriebe dann gar keine Problem Details.
+/// </summary>
+public sealed class ProblemDetailsTrotzAcceptHeader : IProblemDetailsWriter
+{
+    private const string Json = "application/problem+json";
+
+    public bool CanWrite(ProblemDetailsContext context) => context.HttpContext.Request.Headers.Accept != Json;
+
+    public ValueTask WriteAsync(ProblemDetailsContext context)
     {
-        var typen = new List<string>();
-        for (var aktuell = exception; aktuell is not null; aktuell = aktuell.InnerException)
-        {
-            typen.Add(aktuell.GetType().FullName ?? aktuell.GetType().Name);
-        }
-
-        return string.Join(" <- ", typen);
+        // Mit passendem Header übernimmt der Standard-Writer, so bleibt das Format überall gleich.
+        context.HttpContext.Request.Headers.Accept = Json;
+        return context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>().WriteAsync(context);
     }
 }

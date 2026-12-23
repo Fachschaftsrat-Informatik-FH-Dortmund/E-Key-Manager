@@ -31,8 +31,24 @@ internal sealed class TestAnwendung : IAsyncDisposable
             throw new InvalidOperationException(wert, new FormatException(wert)));
         app.MapGet("/zahl", (int wert) => wert);
         app.MapPost("/json", (Eingabe eingabe) => eingabe);
+        app.MapGet("/zu-gross", void () =>
+            throw new BadHttpRequestException(Geheim, StatusCodes.Status413PayloadTooLarge));
+        app.MapGet("/mitten-in-der-antwort", async (HttpContext http) =>
+        {
+            await http.Response.WriteAsync("Anfang");
+            await http.Response.Body.FlushAsync();
+            throw new InvalidOperationException(Geheim);
+        });
+        app.MapGet("/langsam", async (CancellationToken abbruch) =>
+        {
+            LangsamBegonnen.TrySetResult();
+            await Task.Delay(Timeout.Infinite, abbruch);
+        });
+        app.MapGet("/zeitlimit", void () => throw new OperationCanceledException(Geheim));
         app.MapGet("/ok/{wert}", (string wert) => Results.Ok());
     }
+
+    public TaskCompletionSource LangsamBegonnen { get; } = new();
 
     public HttpClient Client { get; private set; } = null!;
 
@@ -44,6 +60,17 @@ internal sealed class TestAnwendung : IAsyncDisposable
         await anwendung.app.StartAsync(TestContext.Current.CancellationToken);
         anwendung.Client = anwendung.app.GetTestClient();
         return anwendung;
+    }
+
+    /// <summary>Wartet auf eine Protokollzeile, die erst nach dem Ende der Anfrage entsteht.</summary>
+    public async Task WartenAuf(string text)
+    {
+        for (var versuch = 0; versuch < 200 && !Protokoll.Contains(text); versuch++)
+        {
+            await Task.Delay(25, TestContext.Current.CancellationToken);
+        }
+
+        Assert.Contains(text, Protokoll);
     }
 
     public async ValueTask DisposeAsync()

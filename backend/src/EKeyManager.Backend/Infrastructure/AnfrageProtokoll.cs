@@ -18,6 +18,14 @@ public sealed class AnfrageProtokoll(RequestDelegate next, ILogger<AnfrageProtok
         {
             await next(http);
         }
+        catch (Exception exception)
+        {
+            // Hierher kommt nur, was sich nicht mehr als Problem Details melden lässt, vor allem
+            // Fehler nach Beginn der Antwort. Weiterreichen hieße, dass Kestrel den Ausnahmetext
+            // protokolliert. Der Abbruch zeigt dem Aufrufer, dass die Antwort unvollständig ist.
+            Fehlerformat.Protokollieren(logger, http, exception);
+            http.Abort();
+        }
         finally
         {
             logger.LogInformation(

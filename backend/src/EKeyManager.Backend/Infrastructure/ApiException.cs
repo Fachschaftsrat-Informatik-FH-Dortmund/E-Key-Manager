@@ -9,7 +9,10 @@ namespace EKeyManager.Backend.Infrastructure;
 /// <param name="titel">Meldung für Menschen.</param>
 public sealed class ApiException(int status, string code, string titel) : Exception(titel)
 {
-    public int Status { get; } = status;
+    // Mit 2xx sähe der Fehler wie ein Erfolg aus, mit 5xx bliebe er unprotokolliert.
+    public int Status { get; } = status is >= 400 and <= 499
+        ? status
+        : throw new ArgumentOutOfRangeException(nameof(status), status, "Fachliche Fehler haben den Status 4xx.");
 
     public string Code { get; } = code;
 }
