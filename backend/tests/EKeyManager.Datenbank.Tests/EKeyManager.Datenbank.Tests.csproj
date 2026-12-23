@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="10.0.4" />
+    <PackageReference Include="Testcontainers.PostgreSql" Version="4.17.0" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- Das Original aus dem Repo-Stamm, damit die Tests nie an einer Kopie vorbeilaufen. -->
+    <Content Include="../../../db.sql" Link="Sql/db.sql" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../sql/konsistenzpruefung.sql" Link="Sql/konsistenzpruefung.sql" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="kasse.sql" Link="Sql/kasse.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

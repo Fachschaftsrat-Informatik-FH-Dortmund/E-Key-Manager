@@ -20,7 +20,8 @@ Sicherheitslücken in Code, Commits, Issues oder PR-Texten.
 ```sh
 cd backend
 dotnet build
-dotnet test
+dotnet test                                       # Datenbanktests brauchen laufendes Docker
+dotnet test --project tests/EKeyManager.Backend.Tests   # ohne Docker
 dotnet run --project src/EKeyManager.Backend      # http://localhost:5080/health
 dotnet restore -p:PaketpruefungVerbindlich=true   # Paketprüfung wie in der CI
 
@@ -73,7 +74,10 @@ Als Name steht jeweils die Matrikelnummer.
 1. Trigger und Funktionen bleiben bis nach der Umstellung unverändert.
 2. Migrationen ändern nie Tabellen der Kasse.
 3. Der E-Key-Manager nutzt eine eigene Migrationstabelle. `__EFMigrationsHistory` gehört der Kasse.
-4. Die erste Migration übernimmt den vorhandenen Stand und legt nichts neu an.
+4. `backend/tests/EKeyManager.Datenbank.Tests` hält das heutige Verhalten von `db.sql` gegen
+   echtes PostgreSQL fest. `PfandbuchungTests` nie anpassen. `BekannteLueckenTests` nennt die
+   Fälle, die das neue Backend verhindern muss.
+5. Die erste Migration übernimmt den vorhandenen Stand und legt nichts neu an.
 
 ## Grenzen für die KI
 
