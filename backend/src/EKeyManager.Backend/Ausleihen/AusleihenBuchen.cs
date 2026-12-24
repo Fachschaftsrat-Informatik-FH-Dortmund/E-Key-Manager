@@ -136,7 +136,7 @@ public static class AusleihenBuchen
         await db.Ausleihen.Where(a => a.AusleihNr == ausleihNr).Select(AusleiheAntwort.Aus).SingleOrDefaultAsync()
         ?? throw new ApiException(404, "ausleihe_unbekannt", "Diese Ausleihe gibt es nicht.");
 
-    private static ApiException Widerspruch() => new(
+    internal static ApiException Widerspruch() => new(
         409, "bestand_widerspruechlich", "Ausleihe und E-Key passen nicht zusammen. Bitte die Konsistenzprüfung ausführen lassen.");
 
     public sealed record NeueAusleihe(

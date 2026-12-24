@@ -40,6 +40,8 @@ app.MapDatenbankHealth();
 var api = app.MapGroup("/api").WithTags("E-Key-Manager");
 api.MapIch();
 api.MapEkeysLesen();
+api.MapEkeysVerwalten();
+api.MapEkeysSperren();
 api.MapAusleihenLesen();
 api.MapAusleihenBuchen();
 

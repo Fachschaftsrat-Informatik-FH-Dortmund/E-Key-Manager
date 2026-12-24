@@ -16,7 +16,11 @@ public class RoutenrechteTests(WebApplicationFactory<Program> factory) : IClassF
 {
     private static readonly string[] OhneAnmeldung = ["GET /health", "GET /health/datenbank"];
 
-    private static readonly string[] NurAdmin = [];
+    private static readonly string[] NurAdmin =
+    [
+        "POST /api/ekeys", "PUT /api/ekeys/{ekeyId}", "DELETE /api/ekeys/{ekeyId}",
+        "POST /api/ekeys/{ekeyId}/entsperren", "POST /api/ekeys/{ekeyId}/zuruecknehmen",
+    ];
 
     [Fact]
     public async Task Jede_Route_verlangt_die_vorgesehene_Rolle()
@@ -27,7 +31,7 @@ public class RoutenrechteTests(WebApplicationFactory<Program> factory) : IClassF
         var client = dienst.CreateClient();
         var routen = dienst.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
             .SelectMany(endpunkt => endpunkt.Metadata.GetRequiredMetadata<HttpMethodMetadata>().HttpMethods
-                .Select(methode => $"{methode} /{endpunkt.RoutePattern.RawText!.TrimStart('/')}"))
+                .Select(methode => $"{methode} /{endpunkt.RoutePattern.RawText!.Trim('/')}"))
             .ToList();
 
         Assert.Contains("GET /api/ich", routen);
