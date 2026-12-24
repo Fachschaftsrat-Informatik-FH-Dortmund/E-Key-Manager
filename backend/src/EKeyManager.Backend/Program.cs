@@ -4,6 +4,7 @@ using EKeyManager.Backend.Ausleihen;
 using EKeyManager.Backend.Datenbank;
 using EKeyManager.Backend.Ekeys;
 using EKeyManager.Backend.Infrastructure;
+using EKeyManager.Backend.Vertrag;
 
 var version = Assembly.GetExecutingAssembly()
     .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
@@ -44,6 +45,7 @@ api.MapEkeysVerwalten();
 api.MapEkeysSperren();
 api.MapAusleihenLesen();
 api.MapAusleihenBuchen();
+api.MapVertragDrucken();
 
 app.Run();
 return 0;

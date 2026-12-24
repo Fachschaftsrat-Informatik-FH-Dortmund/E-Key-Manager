@@ -430,6 +430,46 @@
         }
       }
     },
+    "/api/vertrag": {
+      "post": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "Leihvertrag als HTML mit zwei Exemplaren auf je einer A4-Seite.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Vertragsdaten"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ekeys/{ekeyId}/sperren": {
       "post": {
         "tags": [
@@ -944,6 +984,21 @@
             "type": "boolean",
             "description": "Auch beendete Ausleihen.",
             "default": false
+          }
+        }
+      },
+      "Vertragsdaten": {
+        "required": [
+          "ekeyId",
+          "student"
+        ],
+        "type": "object",
+        "properties": {
+          "ekeyId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/StudentEingabe"
           }
         }
       },
