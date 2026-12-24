@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="../EKeyManager.Backend.Tests/Problem.cs;../EKeyManager.Backend.Tests/Testanmeldung.cs" LinkBase="Gemeinsam" />
     <!-- Das Original aus dem Repo-Stamm, damit die Tests nie an einer Kopie vorbeilaufen. -->
     <Content Include="../../../db.sql" Link="Sql/db.sql" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../sql/konsistenzpruefung.sql" Link="Sql/konsistenzpruefung.sql" CopyToOutputDirectory="PreserveNewest" />

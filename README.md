@@ -15,12 +15,13 @@ vertragseite
 - node app.js
 
 backend (neu, ASP.NET Core auf .NET 10)
-- ersetzt schrittweise `restapi`, siehe [Umbauplan](docs/umbauplan.md). Bisher Health-Endpunkte und Anmeldung
+- ersetzt schrittweise `restapi`, siehe [Umbauplan](docs/umbauplan.md). Bisher Anmeldung und Lese-Endpunkte
 - Voraussetzung: [.NET-10-SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - cd backend
 - dotnet run --project src/EKeyManager.Backend
 - Prüfen: http://localhost:5080/health
 - Tests: dotnet test (die Datenbanktests brauchen laufendes Docker)
+- Vertrag mit der Oberfläche: [openapi.json](backend/openapi.json). `OpenApiTests` prüft, dass er zum Code passt, und schreibt ihn mit `OPENAPI_SCHREIBEN=1` neu
 - Datenbank: `ConnectionStrings__Ekey` als Umgebungsvariable oder User Secret `ConnectionStrings:Ekey`. Ohne sie startet der Dienst, `/health` antwortet, `/health/datenbank` meldet 503
 - Migrationen laufen nie beim Start, sondern nur bewusst: `dotnet run --project src/EKeyManager.Backend -- migrieren` (auf dem Server `dotnet EKeyManager.Backend.dll migrieren`). Voraussetzung ist eine Datenbank aus `db.sql`. Vor der Produktivdatenbank: Backup, Schema mit `db.sql` abgleichen, Konsistenzprüfung
 - Neue Migration: `dotnet tool restore`, dann `dotnet ef migrations add <Name> --project src/EKeyManager.Backend -o Datenbank/Migrationen`

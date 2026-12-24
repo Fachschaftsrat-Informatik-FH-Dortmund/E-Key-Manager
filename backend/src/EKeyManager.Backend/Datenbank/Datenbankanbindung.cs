@@ -40,7 +40,7 @@ public static class Datenbankanbindung
             }
 
             return NichtBereit("datenbank_nicht_erreichbar", "Die Datenbank ist nicht erreichbar.");
-        }).AllowAnonymous();
+        }).AllowAnonymous().ExcludeFromDescription();
 
     /// <summary>
     /// Wendet ausstehende Migrationen an. Läuft nur über den Befehl <c>migrieren</c>, nie beim

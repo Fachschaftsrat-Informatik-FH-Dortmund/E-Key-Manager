@@ -1,0 +1,423 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "E-Key-Manager",
+    "description": "Jede Route verlangt ein Access-Token von Authentik. Fehler kommen immer als Problem Details mit dem zusätzlichen Feld code, auch 401 und 403.",
+    "version": "1"
+  },
+  "paths": {
+    "/api/ich": {
+      "get": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ich"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ekeys": {
+      "get": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "Ganzer Bestand, nach E-Key-ID sortiert.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Ekey"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ekeys/{ekeyId}": {
+      "get": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "Ein E-Key mit allen Ausleihen, neueste zuerst.",
+        "parameters": [
+          {
+            "name": "ekeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EkeyMitVerlauf"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ausleihen": {
+      "get": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "Offene Ausleihen, neueste zuerst. Mit alle=true auch beendete.",
+        "parameters": [
+          {
+            "name": "alle",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AusleiheAntwort"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ausleihen/suche": {
+      "post": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "Ausleihen nach Matrikelnummer oder Mailadressen. Per POST, damit beides nicht in Logs steht.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Suche"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AusleiheAntwort"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AusleiheAntwort": {
+        "required": [
+          "ausleihNr",
+          "ekeyId",
+          "beginn",
+          "ende",
+          "pfand",
+          "notiz",
+          "letzteRueckmeldung",
+          "hatStudienbescheinigung",
+          "student"
+        ],
+        "type": "object",
+        "properties": {
+          "ausleihNr": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ekeyId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "beginn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ende": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "pfand": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "notiz": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "letzteRueckmeldung": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "hatStudienbescheinigung": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "student": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StudentAntwort"
+              }
+            ]
+          }
+        }
+      },
+      "Berechtigung": {
+        "enum": [
+          "STUD",
+          "FSRF",
+          "FSR"
+        ]
+      },
+      "Besitzer": {
+        "enum": [
+          "FSR",
+          "Student",
+          "verloren"
+        ]
+      },
+      "Ekey": {
+        "required": [
+          "ekeyId",
+          "besitzer",
+          "zustand",
+          "berechtigung"
+        ],
+        "type": "object",
+        "properties": {
+          "ekeyId": {
+            "type": "string"
+          },
+          "besitzer": {
+            "$ref": "#/components/schemas/Besitzer"
+          },
+          "zustand": {
+            "$ref": "#/components/schemas/Zustand"
+          },
+          "berechtigung": {
+            "$ref": "#/components/schemas/Berechtigung"
+          },
+          "notiz": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EkeyMitVerlauf": {
+        "required": [
+          "ekey",
+          "ausleihen"
+        ],
+        "type": "object",
+        "properties": {
+          "ekey": {
+            "$ref": "#/components/schemas/Ekey"
+          },
+          "ausleihen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AusleiheAntwort"
+            }
+          }
+        }
+      },
+      "Ich": {
+        "required": [
+          "name",
+          "admin"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "admin": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "StudentAntwort": {
+        "required": [
+          "matrikelnummer",
+          "vorname",
+          "nachname",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "matrikelnummer": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vorname": {
+            "type": "string"
+          },
+          "nachname": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "Suche": {
+        "type": "object",
+        "properties": {
+          "matrikelnummer": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "emails": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Groß- und Kleinschreibung ist egal."
+          },
+          "alle": {
+            "type": "boolean",
+            "description": "Auch beendete Ausleihen.",
+            "default": false
+          }
+        }
+      },
+      "Zustand": {
+        "enum": [
+          "funktioniert",
+          "defekt",
+          "gesperrt"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "E-Key-Manager"
+    }
+  ]
+}
