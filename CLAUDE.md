@@ -53,7 +53,8 @@ Regeln im Backend:
 |---|:---:|:---:|
 | Ansehen, ausleihen, zurücknehmen, Vertrag drucken | ja | ja |
 | E-Keys anlegen, bearbeiten, löschen | nein | ja |
-| Sperren, entsperren, gesperrte Keys zurücknehmen | nein | ja |
+| Sperren | ja | ja |
+| Entsperren, gesperrte Keys zurücknehmen | nein | ja |
 | Rückmeldeaktion starten, Sperrungen freigeben | nein | ja |
 
 Das Backend prüft die Rechte, die Oberfläche blendet nur aus. Ohne eine der Gruppen gibt es
