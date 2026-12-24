@@ -1,8 +1,8 @@
 @if (benutzer()?.admin) {
-<div class="d-flex justify-content-between mt-3 mb-3">
-  <app-entsperr-ekey-modal></app-entsperr-ekey-modal>
-  <app-create-ekey-modal></app-create-ekey-modal>
-</div>
+  <div class="d-flex justify-content-between mt-3 mb-3">
+    <app-entsperr-ekey-modal></app-entsperr-ekey-modal>
+    <app-create-ekey-modal></app-create-ekey-modal>
+  </div>
 }
 
 <div>
@@ -21,7 +21,8 @@
 </div>
 
 <div>
-  <ul class="list-group" *ngFor="let ekey of ekeys | async">
+  @for (ekey of ekeys | async; track ekey) {
+    <ul class="list-group">
       <li class="list-group-item">
         <div class="row">
           <div class="col">{{ ekey.ekeyid }}</div>
@@ -32,6 +33,7 @@
           <div class="col-1">@if (benutzer()?.admin) { <app-edit-ekey-modal [ekeyid]="ekey.ekeyid"></app-edit-ekey-modal> }</div>
         </div>
       </li>
-  </ul>
+    </ul>
+  }
 </div>
 
