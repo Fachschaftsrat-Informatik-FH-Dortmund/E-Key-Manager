@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { Ausleihe, Ekey, EkeyMitVerlauf, Ich, NeueAusleihe, Suche, Vertragsdaten } from './typen';
+import { Ausleihe, Ekey, EkeyAenderung, EkeyMitVerlauf, Ich, NeueAusleihe, NeuerEkey, Suche, Vertragsdaten } from './typen';
 
 /** Alle Aufrufe der API. Matrikelnummern und Mailadressen stehen nie in der URL. */
 @Injectable({ providedIn: 'root' })
@@ -21,12 +21,28 @@ export class ApiService {
     return this.http.get<EkeyMitVerlauf>(ekeyPfad(ekeyId));
   }
 
+  ekeyAnlegen(neu: NeuerEkey): Observable<Ekey> {
+    return this.http.post<Ekey>('/api/ekeys', neu);
+  }
+
+  ekeyAendern(ekeyId: string, aenderung: EkeyAenderung): Observable<Ekey> {
+    return this.http.put<Ekey>(ekeyPfad(ekeyId), aenderung);
+  }
+
+  ekeyLoeschen(ekeyId: string): Observable<void> {
+    return this.http.delete<void>(ekeyPfad(ekeyId));
+  }
+
   sperren(ekeyId: string): Observable<Ekey> {
     return this.http.post<Ekey>(`${ekeyPfad(ekeyId)}/sperren`, null);
   }
 
   zuruecknehmen(ekeyId: string): Observable<Ekey> {
     return this.http.post<Ekey>(`${ekeyPfad(ekeyId)}/zuruecknehmen`, null);
+  }
+
+  entsperren(ekeyId: string, notiz: string | null): Observable<Ekey> {
+    return this.http.post<Ekey>(`${ekeyPfad(ekeyId)}/entsperren`, { notiz });
   }
 
   ausleihen(alle = false): Observable<Ausleihe[]> {

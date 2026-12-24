@@ -1,40 +1,35 @@
-<nav class="navbar navbar-expand-md bg-body-tertiary">
+<nav class="navbar navbar-expand-lg bg-body-tertiary">
   <div class="container-fluid">
-    <a class="navbar-brand" href="#">
-      <img ngSrc="./assets/images/fsrlogokeintext.svg" alt="FSR-Logo" height="24" width="65">
+    <a class="navbar-brand" routerLink="/">
+      <img src="assets/images/fsrlogokeintext.svg" alt="Startseite" height="24" width="65" />
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
     @if (anmeldung.benutzer(); as benutzer) {
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <a class="nav-link" aria-current="page" href="/">Dashboard</a>
-        </li>
-        <li>
-          <a class="nav-link" href="/ausleihe">Ausleihe</a>
-        </li>
-
-        <li>
-          <a class="nav-link" href="/rueckgabe">Rückgabe</a>
-        </li>
-
-        <li>
-          <a class="nav-link" href="/ekey-list">E-Keys</a>
-        </li>
-        <li>
-          <a class="nav-link" href="/rueckmeldung">Rückmeldung</a>
-        </li>
-
-      </ul>
-      <div class="d-flex flex-column">
-        <span class="m-0 p-0 text-end">{{ benutzer.name }}</span>
-        <button class="btn btn-link text-end m-0 p-0" (click)="anmeldung.abmelden()">Abmelden</button>
+      <button type="button" class="navbar-toggler" aria-label="Menü" aria-controls="menue" [attr.aria-expanded]="offen()" (click)="offen.set(!offen())">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="navbar-collapse" id="menue" [ngbCollapse]="!offen()">
+        <ul class="navbar-nav me-auto">
+          @for (seite of seiten; track seite.pfad) {
+            <li class="nav-item">
+              <a class="nav-link" [routerLink]="seite.pfad" routerLinkActive="active" ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="{ exact: seite.pfad === '/' }" (click)="offen.set(false)">{{ seite.titel }}</a>
+            </li>
+          }
+          @if (benutzer.admin) {
+            <li class="nav-item" ngbDropdown>
+              <button type="button" class="nav-link" ngbDropdownToggle [class.active]="rueckmeldung.isActive">Admin</button>
+              <div ngbDropdownMenu>
+                <a ngbDropdownItem routerLink="/rueckmeldung" routerLinkActive="active" #rueckmeldung="routerLinkActive" ariaCurrentWhenActive="page"
+                  (click)="offen.set(false)">Rückmeldung</a>
+              </div>
+            </li>
+          }
+        </ul>
+        <div class="d-flex flex-column align-items-lg-end">
+          <span>{{ benutzer.name }}</span>
+          <button type="button" class="btn btn-link text-start p-0" (click)="anmeldung.abmelden()">Abmelden</button>
+        </div>
       </div>
-
-    </div>
     }
   </div>
 </nav>
-
