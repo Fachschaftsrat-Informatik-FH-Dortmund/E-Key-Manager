@@ -4,7 +4,10 @@ Mockup: [E-Key-ManagerV1.2.pdf](https://github.com/tobi-blazor/E-Key-Manager/fil
 
 in angular frontent:
 - npm install
-- npm start
+- npm run anmeldung (Test-Anmeldung statt Authentik, läuft nur lokal)
+- npm start, dann http://localhost:4200. Aufrufe an /api/ gehen an das neue Backend auf Port 5080
+- Das Backend muss dafür der Test-Anmeldung vertrauen. Vor dem Start als Umgebungsvariablen setzen:
+  `Authentik__Issuer=http://localhost:5090/application/o/ekey-manager/` und `Authentication__Schemes__Bearer__RequireHttpsMetadata=false`
 - Tests: npm test (braucht Chrome)
 
 restapi backend
@@ -25,8 +28,6 @@ backend (neu, ASP.NET Core auf .NET 10)
 - Widersprüche im Datenbestand suchen: [konsistenzpruefung.sql](backend/sql/konsistenzpruefung.sql), liest nur
 - Einstellungen kommen aus Umgebungsvariablen (`Abschnitt__Name`), Geheimnisse lokal aus User Secrets:
   `dotnet user-secrets set "Abschnitt:Name" "Wert" --project src/EKeyManager.Backend`
-
-Die Frontend-Tests laufen noch nicht in der CI, das folgt mit dem nächsten Paket aus Etappe 2.
 
 # I need help
 - Im Wiki findest du einige Hilfreiche Seiten

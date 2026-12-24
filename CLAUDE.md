@@ -12,7 +12,7 @@ Sicherheitslücken in Code, Commits, Issues oder PR-Texten.
 | Ordner | Inhalt |
 |---|---|
 | `backend/` | Neues Backend, ASP.NET Core auf .NET 10, mit xUnit-Tests |
-| `angular-frontend/` | Oberfläche, derzeit Angular 19 mit Firebase |
+| `angular-frontend/` | Oberfläche, derzeit Angular 19 |
 | `restapi/`, `vertragseite/`, `db.sql` | Altbestand, produktiv im Einsatz. **Nicht ändern**, entfällt nach der Umstellung |
 
 ## Befehle
@@ -29,6 +29,7 @@ cd angular-frontend
 npm ci
 npm run build
 npm test                                          # braucht Chrome
+npm run anmeldung                                 # Test-Anmeldung statt Authentik, siehe README
 ```
 
 ## Zielarchitektur
@@ -36,7 +37,7 @@ npm test                                          # braucht Chrome
 nginx liefert Angular 22 als statische Dateien aus und leitet API-Aufrufe an ASP.NET Core
 weiter (systemd, nur localhost). Das Backend nutzt PostgreSQL gemeinsam mit der
 Kassenanwendung, prüft Token von Authentik (`auth.fsrfb4.de`, OIDC) und versendet Mail per SMTP.
-Firebase und SSR entfallen.
+Firebase und SSR sind entfernt.
 
 Regeln im Backend:
 

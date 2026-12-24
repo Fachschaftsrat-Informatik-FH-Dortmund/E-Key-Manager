@@ -74,9 +74,10 @@
     } @else if (showAusleiheDetails && ekey != undefined) {
       <div *ngIf="ekey.zustand=='gesperrt' && ekey.besitzer!='FSR'">
         <!--ekey ist gesperrt gewesen -->
-        <p>Dieser E-Key war gesperrt, du kannst ihn zurück nehmen, darfst jedoch keinen Pfand auszahlen.</p>
+        <p>Dieser E-Key ist gesperrt. Es darf kein Pfand ausgezahlt werden.</p>
+        @if (!benutzer()?.admin) { <p>Zurücknehmen kann ihn nur ein Admin.</p> }
         <button class="btn btn-secondary ms-3" (click)="back()">zurück</button>
-        <button class="btn btn-primary m-3" (click)="zuruecknehmenVonGesperrt()">Zurück nehmen</button>
+        @if (benutzer()?.admin) { <button class="btn btn-primary m-3" (click)="zuruecknehmenVonGesperrt()">Zurück nehmen</button> }
 
       </div>
     }
