@@ -127,12 +127,12 @@ Buchungen aus Abschnitt 5 abdecken.
 
 ### Etappe 2: Angular 22, Authentik und Umstellung
 
-- [ ] Firebase und SSR entfernen, danach 19 → 20 → 21 → 22 einzeln anheben
-- [ ] Anmeldung, Abmeldung und Routen-Schutz über Authentik
-- [ ] HTTP-Aufrufe aus den Komponenten in Services verlagern
-- [ ] Eingabeprüfung für mehrere E-Key-IDs korrigieren
-- [ ] Ausleihübersicht fertigstellen, Bearbeiten-Dialog wieder einbauen
-- [ ] Die heute durchweg fehlschlagenden Tests ersetzen
+- [x] Firebase und SSR entfernen, danach 19 → 20 → 21 → 22 einzeln anheben
+- [x] Anmeldung, Abmeldung und Routen-Schutz über Authentik
+- [x] HTTP-Aufrufe aus den Komponenten in Services verlagern
+- [x] Eingabeprüfung für mehrere E-Key-IDs korrigieren
+- [x] Ausleihübersicht fertigstellen, Bearbeiten-Dialog wieder einbauen
+- [x] Die heute durchweg fehlschlagenden Tests ersetzen
 - [ ] CI: Build, Tests und Paketprüfung bei jedem Pull Request
 - [ ] Deployment nach dem Muster von FSRaaS
 - [ ] Umschalten im Wartungsfenster, noch **mit** Client-Zertifikat

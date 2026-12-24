@@ -1,0 +1,43 @@
+# Nach /etc/systemd/system/ekey-manager.service kopieren, siehe deploy/README.md.
+
+[Unit]
+Description=E-Key-Manager (ASP.NET Core)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=ekey-manager
+WorkingDirectory=/opt/ekey-manager/aktuell/backend
+ExecStart=/usr/bin/dotnet EKeyManager.Backend.dll
+# Liest systemd als root, der Dienst selbst kommt nicht an die Datei.
+EnvironmentFile=/etc/ekey-manager/ekey-manager.env
+Environment=ASPNETCORE_ENVIRONMENT=Production
+# Nur lokal erreichbar, nach außen geht es über nginx.
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5110
+Restart=always
+RestartSec=5
+SyslogIdentifier=ekey-manager
+
+# Der Dienst schreibt keine Dateien und braucht keine Rechte am System.
+CapabilityBoundingSet=
+LockPersonality=true
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=true
+ProtectClock=true
+ProtectControlGroups=true
+ProtectHome=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+SystemCallArchitectures=native
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
