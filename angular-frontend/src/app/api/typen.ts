@@ -60,6 +60,19 @@ export interface EkeyMitVerlauf {
   vorgaenge: Vorgang[];
 }
 
+export interface NeuerEkey {
+  ekeyId: string;
+  berechtigung: Berechtigung;
+  zustand?: Zustand;
+  notiz?: string | null;
+}
+
+export interface EkeyAenderung {
+  berechtigung: Berechtigung;
+  /** Ersetzt die bisherige Notiz, ohne Angabe wird sie gelöscht. */
+  notiz?: string | null;
+}
+
 export interface NeueAusleihe {
   ekeyId: string;
   student: Student;

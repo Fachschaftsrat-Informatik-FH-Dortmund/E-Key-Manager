@@ -1,0 +1,49 @@
+<div class="d-flex flex-wrap align-items-center gap-2 mt-3 mb-3">
+  <h1 class="me-auto mb-0">E-Keys</h1>
+  @if (benutzer()?.admin) {
+    <button type="button" class="btn btn-secondary" (click)="entsperren()">E-Keys entsperren</button>
+    <button type="button" class="btn btn-primary" (click)="anlegen()">E-Keys anlegen</button>
+  }
+</div>
+
+<input #suche type="search" class="form-control mb-3" placeholder="E-Key-ID, Zustand, Berechtigung oder Notiz" aria-label="E-Keys filtern"
+  autocomplete="off" (input)="filter.set(suche.value)" />
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th scope="col">E-Key</th>
+        <th scope="col">Besitzer</th>
+        <th scope="col">Zustand</th>
+        <th scope="col">Berechtigung</th>
+        <th scope="col">Notiz</th>
+        @if (benutzer()?.admin) {
+          <th scope="col" aria-label="Aktionen"></th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (ekey of sichtbar(); track ekey.ekeyId) {
+        <tr>
+          <td><a [routerLink]="['/ekeys', ekey.ekeyId]">{{ ekey.ekeyId }}</a></td>
+          <td>{{ ekey.besitzer }}</td>
+          <td>{{ ekey.zustand }}</td>
+          <td>{{ ekey.berechtigung }}</td>
+          <td class="text-break">{{ ekey.notiz }}</td>
+          @if (benutzer()?.admin) {
+            <td class="text-end">
+              <button type="button" class="btn btn-sm btn-outline-secondary" [attr.aria-label]="'E-Key ' + ekey.ekeyId + ' bearbeiten'" (click)="bearbeiten(ekey)">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+              </button>
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td [attr.colspan]="benutzer()?.admin ? 6 : 5">{{ geladen() ? 'Keine E-Keys gefunden.' : 'Wird geladen …' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

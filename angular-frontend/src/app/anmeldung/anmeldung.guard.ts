@@ -14,3 +14,5 @@ export const nurAngemeldet: CanActivateFn = (_route, ziel) => {
 
 export const nurAbgemeldet: CanActivateFn = () =>
   inject(AnmeldungService).benutzer() ? inject(Router).parseUrl('/') : true;
+
+export const nurAdmin: CanActivateFn = () => (inject(AnmeldungService).benutzer()?.admin ? true : inject(Router).parseUrl('/'));

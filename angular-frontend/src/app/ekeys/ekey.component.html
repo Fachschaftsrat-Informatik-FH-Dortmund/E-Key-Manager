@@ -1,0 +1,91 @@
+<a routerLink="/ekeys" class="d-inline-block mt-3">Alle E-Keys</a>
+<h1 class="mb-3">E-Key {{ ekeyId() }}</h1>
+
+@if (daten(); as d) {
+  <dl class="row">
+    <dt class="col-sm-3">Besitzer</dt>
+    <dd class="col-sm-9">{{ d.ekey.besitzer }}</dd>
+    <dt class="col-sm-3">Zustand</dt>
+    <dd class="col-sm-9">{{ d.ekey.zustand }}</dd>
+    <dt class="col-sm-3">Berechtigung</dt>
+    <dd class="col-sm-9">{{ d.ekey.berechtigung }}</dd>
+    <dt class="col-sm-3">Notiz</dt>
+    <dd class="col-sm-9 text-break">{{ d.ekey.notiz || 'keine' }}</dd>
+  </dl>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    @if (benutzer()?.admin) {
+      <button type="button" class="btn btn-secondary" (click)="bearbeiten(d.ekey)">Bearbeiten</button>
+    }
+    @if (d.ekey.zustand !== 'gesperrt') {
+      <button type="button" class="btn btn-danger" [disabled]="laeuft()" (click)="sperren(d.ekey)">Sperren</button>
+    } @else if (benutzer()?.admin) {
+      @if (d.ekey.besitzer === 'FSR') {
+        <button type="button" class="btn btn-secondary" (click)="entsperren(d.ekey)">Entsperren</button>
+      } @else {
+        <button type="button" class="btn btn-secondary" [disabled]="laeuft()" (click)="zuruecknehmen(d.ekey)">Zurücknehmen</button>
+      }
+    }
+    @if (benutzer()?.admin && d.ausleihen.length === 0) {
+      <button type="button" class="btn btn-outline-danger" [disabled]="laeuft()" (click)="loeschen(d.ekey)">Löschen</button>
+    }
+  </div>
+
+  <h2 class="fs-4">Ausleihen</h2>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Matrikelnummer</th>
+          <th scope="col">Von</th>
+          <th scope="col">Bis</th>
+          <th scope="col">Dauer</th>
+          <th scope="col">Notiz</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ausleihe of d.ausleihen; track ausleihe.ausleihNr) {
+          <tr>
+            <td>{{ ausleihe.student?.vorname }} {{ ausleihe.student?.nachname }}</td>
+            <td>{{ ausleihe.student?.matrikelnummer }}</td>
+            <td>{{ ausleihe.beginn | date: 'dd.MM.yyyy' }}</td>
+            <td>{{ ausleihe.ende ? (ausleihe.ende | date: 'dd.MM.yyyy') : 'offen' }}</td>
+            <td class="text-nowrap">{{ ausleihe.beginn | dauer: ausleihe.ende }}</td>
+            <td class="text-break">{{ ausleihe.notiz }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">Dieser E-Key war noch nie ausgeliehen.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="fs-4">Protokoll</h2>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Zeit</th>
+          <th scope="col">Vorgang</th>
+          <th scope="col">Durch</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (vorgang of d.vorgaenge; track $index) {
+          <tr>
+            <td class="text-nowrap">{{ vorgang.zeit | date: 'dd.MM.yyyy HH:mm' }}</td>
+            <td>{{ vorgangText[vorgang.art] }}</td>
+            <td>{{ vorgang.benutzerName }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3">Noch keine Einträge. Das Protokoll beginnt mit der Umstellung auf das neue Backend.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
