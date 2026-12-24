@@ -26,9 +26,10 @@ describe('Anmeldung', () => {
     sessionStorage.clear();
     status = new BehaviorSubject<{ isAuthenticated: boolean }>({ isAuthenticated: false });
     oidc = jasmine.createSpyObj('OidcSecurityService',
-      ['checkAuth', 'authorize', 'preloadAuthWellKnownDocument', 'logoffAndRevokeTokens', 'logoff'],
+      ['checkAuth', 'checkAuthIncludingServer', 'getRefreshToken', 'authorize', 'preloadAuthWellKnownDocument', 'logoffAndRevokeTokens', 'logoff'],
       { isAuthenticated$: status });
     oidc.checkAuth.and.returnValue(of(angemeldet));
+    oidc.getRefreshToken.and.returnValue(of(''));
     TestBed.configureTestingModule({
       providers: [
         { provide: OidcSecurityService, useValue: oidc },
@@ -54,6 +55,27 @@ describe('Anmeldung', () => {
 
     expect(service.benutzer()).toEqual({ name: 'Ada Test', admin: true });
     expect(service.hinweis()).toBeNull();
+  });
+
+  it('erneuert beim Neuladen ein abgelaufenes Token', () => {
+    oidc.checkAuth.and.returnValue(of({ isAuthenticated: false } as LoginResponse));
+    oidc.getRefreshToken.and.returnValue(of('refresh'));
+    oidc.checkAuthIncludingServer.and.returnValue(of(angemeldet));
+
+    starten({ name: 'Theo Test', admin: false });
+
+    expect(service.benutzer()?.name).toBe('Theo Test');
+  });
+
+  it('verlangt eine neue Anmeldung, wenn das Erneuern beim Neuladen scheitert', () => {
+    oidc.checkAuth.and.returnValue(of({ isAuthenticated: false } as LoginResponse));
+    oidc.getRefreshToken.and.returnValue(of('refresh'));
+    oidc.checkAuthIncludingServer.and.returnValue(throwError(() => new Error('abgelaufen')));
+
+    service.starten().subscribe();
+
+    expect(service.benutzer()).toBeNull();
+    expect(service.hinweis()).toContain('abgelaufen');
   });
 
   it('lässt Konten ohne Gruppe nicht hinein und sagt warum', () => {
