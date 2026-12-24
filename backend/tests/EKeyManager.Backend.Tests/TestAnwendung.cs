@@ -21,7 +21,6 @@ internal sealed class TestAnwendung : IAsyncDisposable
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = umgebung });
         builder.WebHost.UseTestServer();
         builder.Logging.ClearProviders().SetMinimumLevel(LogLevel.Information).AddProvider(sammler);
-        builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
         builder.AddGrundgeruest();
 
         app = builder.Build();

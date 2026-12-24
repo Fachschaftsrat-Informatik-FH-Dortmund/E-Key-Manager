@@ -1,3 +1,5 @@
+using EKeyManager.Backend.Datenbank;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace EKeyManager.Datenbank.Tests;
@@ -11,6 +13,18 @@ public sealed class TestDatenbank(string verbindungszeichenfolge)
     public const string Key = "TESTKEY1";
 
     private static CancellationToken Abbruch => TestContext.Current.CancellationToken;
+
+    public string Verbindungszeichenfolge => verbindungszeichenfolge;
+
+    public EkeyDbContext Kontext() => new(new DbContextOptionsBuilder<EkeyDbContext>()
+        .UseNpgsql(verbindungszeichenfolge, npgsql => npgsql.MigrationsHistoryTable(EkeyDbContext.Migrationstabelle))
+        .Options);
+
+    public async Task Migrieren()
+    {
+        await using var kontext = Kontext();
+        await kontext.Database.MigrateAsync(Abbruch);
+    }
 
     public async Task<NpgsqlConnection> Oeffnen()
     {

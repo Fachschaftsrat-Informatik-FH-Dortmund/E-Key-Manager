@@ -3,10 +3,6 @@ namespace EKeyManager.Datenbank.Tests;
 /// <summary>Zwei Personen am Tresen bearbeiten denselben Key im selben Moment.</summary>
 public class GleichzeitigkeitTests(PostgresServer server)
 {
-    /// <summary>Für die Migration in PR 3 vorgesehen: höchstens eine offene Ausleihe je E-Key.</summary>
-    private const string EineOffeneAusleihe =
-        "CREATE UNIQUE INDEX ausleihe_eine_offene_je_ekey ON ausleihe (ekeyid) WHERE ende IS NULL";
-
     [Fact]
     public async Task Ohne_Index_verleihen_zwei_gleichzeitig_denselben_Key()
     {
@@ -21,8 +17,7 @@ public class GleichzeitigkeitTests(PostgresServer server)
     [Fact]
     public async Task Mit_Index_gewinnt_genau_eine_Ausleihe()
     {
-        var db = await (await server.NeueDatenbank()).MitKey();
-        await db.Sql(EineOffeneAusleihe);
+        var db = await (await server.Migriert.NeueDatenbank()).MitKey();
 
         await TestDatenbank.AbgelehntMit("23505", () => Gleichzeitig(
             db, TestDatenbank.AusleiheSql(), TestDatenbank.AusleiheSql(TestDatenbank.AndererStudent)));
@@ -34,8 +29,7 @@ public class GleichzeitigkeitTests(PostgresServer server)
     [Fact]
     public async Task Index_stoert_die_heutigen_Ablaeufe_nicht()
     {
-        var db = await (await server.NeueDatenbank()).MitKey();
-        await db.Sql(EineOffeneAusleihe);
+        var db = await (await server.Migriert.NeueDatenbank()).MitKey();
 
         await db.Ausleihen();
         await db.Zurueckgeben();

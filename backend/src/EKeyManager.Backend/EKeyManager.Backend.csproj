@@ -4,4 +4,11 @@
     <UserSecretsId>ekey-manager-backend</UserSecretsId>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" PrivateAssets="all" />
+    <!-- Ausdrücklich, weil Npgsql sonst eine ältere EF-Version mitbringt als das Werkzeugpaket. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+  </ItemGroup>
+
 </Project>
