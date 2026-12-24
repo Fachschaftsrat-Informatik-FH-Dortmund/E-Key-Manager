@@ -10,11 +10,15 @@ public sealed class TestDatenbank(string verbindungszeichenfolge)
     /// <summary>Erfundene Matrikelnummern.</summary>
     public const int Student = 1000001, AndererStudent = 1000002;
 
-    public const string Key = "TESTKEY1";
+    public const string Key = "TESTKEY1", Dienstpasswort = "erfunden";
 
     private static CancellationToken Abbruch => TestContext.Current.CancellationToken;
 
     public string Verbindungszeichenfolge => verbindungszeichenfolge;
+
+    /// <summary>Mit der eingeschränkten Rolle des Dienstes, nur in migrierten Datenbanken.</summary>
+    public string Dienstverbindung => new NpgsqlConnectionStringBuilder(verbindungszeichenfolge)
+    { Username = "ekey_dienst", Password = Dienstpasswort }.ConnectionString;
 
     public EkeyDbContext Kontext() => new(new DbContextOptionsBuilder<EkeyDbContext>()
         .UseNpgsql(verbindungszeichenfolge, npgsql => npgsql.MigrationsHistoryTable(EkeyDbContext.Migrationstabelle))
@@ -93,6 +97,9 @@ public sealed class TestDatenbank(string verbindungszeichenfolge)
 
     public Task<string[]> Ausgaben() =>
         Zeilen("""SELECT "Id", "AusgabenKategorie", "Betrag", "EmpfängerName" FROM "Ausgaben" ORDER BY "Id" """);
+
+    public Task<string[]> Vorgaenge() =>
+        Zeilen("SELECT art, ekeyid, ausleihnr, benutzer_id, benutzer_name FROM vorgang ORDER BY vorgangnr");
 
     public async Task<int> OffeneAusleihen() =>
         (await Zeilen("SELECT 1 FROM ausleihe WHERE ende IS NULL")).Length;
