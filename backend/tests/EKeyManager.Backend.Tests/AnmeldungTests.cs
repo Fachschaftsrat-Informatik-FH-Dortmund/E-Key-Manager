@@ -65,11 +65,12 @@ public class AnmeldungTests(WebApplicationFactory<Program> factory) : IClassFixt
     [Theory]
     [InlineData("Authentik:Issuer")]
     [InlineData("Authentik:Audience")]
-    public void Ohne_vollstaendige_Konfiguration_startet_der_Dienst_nicht(string schluessel)
+    public async Task Ohne_vollstaendige_Konfiguration_startet_der_Dienst_nicht(string schluessel)
     {
-        using var ohne = factory.WithWebHostBuilder(host => host.UseSetting(schluessel, ""));
+        // Ohne WebApplicationFactory, die bei einem gescheiterten Start mal diesen, mal einen eigenen Fehler meldet.
+        await using var app = App(schluessel);
 
-        var fehler = Assert.Throws<OptionsValidationException>(ohne.CreateClient);
+        var fehler = await Assert.ThrowsAsync<OptionsValidationException>(() => app.StartAsync(Abbruch));
 
         Assert.Contains("Authentik__Issuer", fehler.Message);
     }
@@ -77,14 +78,7 @@ public class AnmeldungTests(WebApplicationFactory<Program> factory) : IClassFixt
     [Fact]
     public async Task Vergessener_Rechte_Eintrag_sperrt_und_Adminrecht_haelt_Ausgabe_fern()
     {
-        var builder = WebApplication.CreateBuilder();
-        builder.WebHost.UseTestServer();
-        builder.Configuration["Authentik:Issuer"] = Testanmeldung.Issuer;
-        builder.Configuration["Authentik:Audience"] = Testanmeldung.Audience;
-        builder.AddGrundgeruest();
-        builder.AddAnmeldung();
-        Testanmeldung.Einrichten(builder.Services);
-        await using var app = builder.Build();
+        await using var app = App();
         app.UseGrundgeruest();
         app.UseAnmeldung();
         app.MapGet("/vergessen", () => "ok");
@@ -99,6 +93,24 @@ public class AnmeldungTests(WebApplicationFactory<Program> factory) : IClassFixt
         Assert.Equal(HttpStatusCode.OK, await Status("/vergessen", Testanmeldung.Ausgabe));
         Assert.Equal(HttpStatusCode.Forbidden, await Status("/nur-admin", Testanmeldung.Ausgabe));
         Assert.Equal(HttpStatusCode.OK, await Status("/nur-admin", Testanmeldung.Admin));
+    }
+
+    /// <summary>Nur Grundgerüst und Anmeldung, auf Wunsch ohne einen der Pflichtwerte.</summary>
+    private static WebApplication App(string? fehlend = null)
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        builder.Configuration["Authentik:Issuer"] = Testanmeldung.Issuer;
+        builder.Configuration["Authentik:Audience"] = Testanmeldung.Audience;
+        if (fehlend is not null)
+        {
+            builder.Configuration[fehlend] = "";
+        }
+
+        builder.AddGrundgeruest();
+        builder.AddAnmeldung();
+        Testanmeldung.Einrichten(builder.Services);
+        return builder.Build();
     }
 
     private HttpClient Client() => factory
