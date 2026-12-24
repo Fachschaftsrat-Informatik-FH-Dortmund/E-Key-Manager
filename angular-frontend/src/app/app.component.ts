@@ -1,18 +1,18 @@
 import { Component } from '@angular/core';
-import { HttpClient } from "@angular/common/http";
+import { RouterOutlet } from '@angular/router';
+
+import { MeldungenComponent } from './meldungen/meldungen.component';
+import { NavbarComponent } from './navbar/navbar.component';
 
 @Component({
-    selector: 'app-root',
-    templateUrl: './app.component.html',
-    styleUrl: './app.component.css',
-    standalone: false
+  selector: 'app-root',
+  imports: [NavbarComponent, RouterOutlet, MeldungenComponent],
+  template: `
+    <app-navbar />
+    <main class="container">
+      <router-outlet />
+    </main>
+    <app-meldungen />
+  `,
 })
-export class AppComponent {
-  title = 'e-key-manager';
-
-
-  constructor(private http: HttpClient) { }
-
-
-
-}
+export class AppComponent {}

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from "@angular/common/http";
 import {Ekey} from "../../models/ekey.model";
 import {saveAs} from "file-saver";
@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class DashboardComponent {
   readonly ROOT_URL= environment.REST_URL+"/ekeys/"

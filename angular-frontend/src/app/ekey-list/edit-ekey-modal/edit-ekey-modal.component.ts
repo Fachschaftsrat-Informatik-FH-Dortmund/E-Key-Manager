@@ -1,6 +1,6 @@
-import {Component, inject, Input, TemplateRef} from '@angular/core';
+import {Component, inject, Input, TemplateRef, ChangeDetectionStrategy} from '@angular/core';
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import {FormControl, FormGroup, Validators} from "@angular/forms";
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import {Ekey} from "../../../models/ekey.model";
 import { HttpClient } from "@angular/common/http";
 import {environment} from "../../../environments/environment";
@@ -9,7 +9,8 @@ import {environment} from "../../../environments/environment";
     selector: 'app-edit-ekey-modal',
     templateUrl: './edit-ekey-modal.component.html',
     styleUrl: './edit-ekey-modal.component.css',
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormsModule, ReactiveFormsModule]
 })
 export class EditEkeyModalComponent {
   readonly ROOT_URL = environment.REST_URL+'/ekeys';

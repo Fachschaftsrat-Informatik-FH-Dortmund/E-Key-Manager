@@ -6,13 +6,13 @@
         <form [formGroup]="rueckgabe" (ngSubmit)="getAusleihe()">
           <div>
             <input type="radio" class="btn-check" id="option1" autocomplete="off" formControlName="rueckgabeNachMatrNr"
-                   [value]="false" (click)="changeMode(false)">
+              [value]="false" (click)="changeMode(false)">
             <label class="btn btn-outline-primary m-2" for="option1">nach
-              KeyId</label>
+            KeyId</label>
 
             <input type="radio" class="btn-check" id="option2" checked autocomplete="off"
-                   formControlName="rueckgabeNachMatrNr"
-                   [value]="true" (click)="changeMode(true)">
+              formControlName="rueckgabeNachMatrNr"
+              [value]="true" (click)="changeMode(true)">
             <label class="btn btn-outline-primary m-2" for="option2">nach MatNr</label>
           </div>
 
@@ -20,13 +20,13 @@
             <div class="input-group mb-3">
               <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
               <input type="text" class="form-control" placeholder="Matrikelnummer" aria-label="Matrikelnummer"
-                     formControlName="id">
+                formControlName="id">
             </div>
           } @else if (rueckgabe.value.rueckgabeNachMatrNr === false) {
             <div class="input-group mb-3">
               <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
               <input type="text" class="form-control" placeholder="E-Key-ID" aria-label="E-Key-ID"
-                     formControlName="id">
+                formControlName="id">
             </div>
 
           }
@@ -64,7 +64,7 @@
               class="list-group-item">{{ ausleihe.letztemeldung == null ? 'unbekannt' : ausleihe.letztemeldung }}
             </li>
             <textarea [value]="ausleihe.notiz" class="form-control list-group-item" placeholder="Notizen"
-                      aria-label="Notizen"></textarea>
+            aria-label="Notizen"></textarea>
           </ul>
         </div>
         <button class="btn btn-secondary ms-3" (click)="back()">zurück</button>
@@ -72,14 +72,15 @@
         <button class="btn btn-primary m-3" (click)="rueckgabeStarten()">Rückgabe abschließen</button>
       </div>
     } @else if (showAusleiheDetails && ekey != undefined) {
-      <div *ngIf="ekey.zustand=='gesperrt' && ekey.besitzer!='FSR'">
-        <!--ekey ist gesperrt gewesen -->
-        <p>Dieser E-Key ist gesperrt. Es darf kein Pfand ausgezahlt werden.</p>
-        @if (!benutzer()?.admin) { <p>Zurücknehmen kann ihn nur ein Admin.</p> }
-        <button class="btn btn-secondary ms-3" (click)="back()">zurück</button>
-        @if (benutzer()?.admin) { <button class="btn btn-primary m-3" (click)="zuruecknehmenVonGesperrt()">Zurück nehmen</button> }
-
-      </div>
+      @if (ekey.zustand=='gesperrt' && ekey.besitzer!='FSR') {
+        <div>
+          <!--ekey ist gesperrt gewesen -->
+          <p>Dieser E-Key ist gesperrt. Es darf kein Pfand ausgezahlt werden.</p>
+          @if (!benutzer()?.admin) { <p>Zurücknehmen kann ihn nur ein Admin.</p> }
+          <button class="btn btn-secondary ms-3" (click)="back()">zurück</button>
+          @if (benutzer()?.admin) { <button class="btn btn-primary m-3" (click)="zuruecknehmenVonGesperrt()">Zurück nehmen</button> }
+        </div>
+      }
     }
 
   </div>

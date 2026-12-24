@@ -16,10 +16,9 @@ describe('RueckgabeComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [RueckgabeComponent],
-      imports: [ReactiveFormsModule],
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AnmeldungService, useValue: { benutzer } }],
-    });
+    imports: [ReactiveFormsModule, RueckgabeComponent],
+    providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AnmeldungService, useValue: { benutzer } }],
+});
     fixture = TestBed.createComponent(RueckgabeComponent);
     seite = fixture.nativeElement;
     http = TestBed.inject(HttpTestingController);
@@ -53,7 +52,7 @@ describe('RueckgabeComponent', () => {
     expect(anfrage.request.body).toEqual({ ekeyid: '12345' });
     anfrage.flush('Serverfehler', { status: 500, statusText: 'Error' });
     expect(TestBed.inject(MeldungenService).aktuelle()[0]).toEqual(
-      jasmine.objectContaining({ art: 'danger', text: 'Serverfehler' }),
+      expect.objectContaining({ art: 'danger', text: 'Serverfehler' }),
     );
   });
 
@@ -65,10 +64,10 @@ describe('RueckgabeComponent', () => {
 
     expect(seite.textContent).toContain('kein Pfand ausgezahlt');
     const knopf = () => Array.from(seite.querySelectorAll('button')).some((b) => b.textContent!.includes('Zurück nehmen'));
-    expect(knopf()).toBeFalse();
+    expect(knopf()).toBe(false);
 
     benutzer.set({ name: 'Ada Test', admin: true });
     fixture.detectChanges();
-    expect(knopf()).toBeTrue();
+    expect(knopf()).toBe(true);
   });
 });

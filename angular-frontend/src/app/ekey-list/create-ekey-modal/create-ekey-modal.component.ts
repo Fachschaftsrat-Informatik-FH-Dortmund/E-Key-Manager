@@ -1,7 +1,7 @@
-import { Component, inject, TemplateRef } from '@angular/core';
+import { Component, inject, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import {FormControl, FormGroup, Validators} from "@angular/forms";
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
 import { MeldungenService } from '../../meldungen/meldungen.service';
 import {environment} from "../../../environments/environment";
@@ -10,7 +10,8 @@ import {environment} from "../../../environments/environment";
     selector: 'app-create-ekey-modal',
     templateUrl: './create-ekey-modal.component.html',
     styleUrl: './create-ekey-modal.component.css',
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [FormsModule, ReactiveFormsModule]
 })
 export class CreateEkeyModalComponent {
   private modalService = inject(NgbModal);

@@ -8,7 +8,8 @@ in angular frontent:
 - npm start, dann http://localhost:4200. Aufrufe an /api/ gehen an das neue Backend auf Port 5080
 - Das Backend muss dafür der Test-Anmeldung vertrauen. Vor dem Start als Umgebungsvariablen setzen:
   `Authentik__Issuer=http://localhost:5090/application/o/ekey-manager/` und `Authentication__Schemes__Bearer__RequireHttpsMetadata=false`
-- Tests: npm test (braucht Chrome)
+- Tests: npm test
+- Node 24.15 oder neuer (Angular 22 läuft nicht mit Node 20)
 
 restapi backend
 - npm install

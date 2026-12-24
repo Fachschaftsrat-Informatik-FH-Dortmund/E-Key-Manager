@@ -13,13 +13,12 @@ describe('AusleiheComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [AusleiheComponent],
-      imports: [ReactiveFormsModule],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
-    });
+    imports: [ReactiveFormsModule, AusleiheComponent],
+    providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+});
     fixture = TestBed.createComponent(AusleiheComponent);
     http = TestBed.inject(HttpTestingController);
-    spyOn(window, 'open');
+    vi.spyOn(window, 'open').mockReturnValue(null);
     fixture.detectChanges();
   });
 
@@ -72,7 +71,7 @@ describe('AusleiheComponent', () => {
   });
 
   it('bucht auch für bereits bekannte Studierende und bleibt bei einem Fehler stehen', () => {
-    const navigieren = spyOn(TestBed.inject(Router), 'navigateByUrl');
+    const navigieren = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
     ekeyAbsenden([{ ekeyid: '12345', besitzer: 'FSR', zustand: 'funktioniert', berechtigung: 'STUD' }]);
     absenden();
 
@@ -80,7 +79,7 @@ describe('AusleiheComponent', () => {
     expect(student.request.body.email).toBe('erika.beispiel001@stud.fh-dortmund.de');
     student.flush('vorhanden', { status: 409, statusText: 'Conflict' });
     const ausleihe = http.expectOne((r) => r.url.endsWith('/ausleihen'));
-    expect(ausleihe.request.body).toEqual(jasmine.objectContaining({ matrnr: 1234567, ekeyid: '12345' }));
+    expect(ausleihe.request.body).toEqual(expect.objectContaining({ matrnr: 1234567, ekeyid: '12345' }));
     ausleihe.flush('Serverfehler', { status: 500, statusText: 'Error' });
 
     expect(texte().at(-1)).toBe('danger: Hinzufüge-Fehler bei Ausleihe 12345 Serverfehler');

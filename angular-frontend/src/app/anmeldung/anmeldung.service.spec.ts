@@ -7,6 +7,7 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { LoginResponse, OidcSecurityService } from 'angular-auth-oidc-client';
 import { BehaviorSubject, of, throwError } from 'rxjs';
+import type { Mock } from 'vitest';
 
 import { nurAngemeldet } from './anmeldung.guard';
 import { AnmeldungService } from './anmeldung.service';
@@ -17,7 +18,7 @@ class Leerseite {}
 
 describe('Anmeldung', () => {
   const angemeldet = { isAuthenticated: true } as LoginResponse;
-  let oidc: jasmine.SpyObj<OidcSecurityService>;
+  let oidc: Record<'checkAuth' | 'checkAuthIncludingServer' | 'getRefreshToken' | 'authorize' | 'preloadAuthWellKnownDocument' | 'logoffAndRevokeTokens' | 'logoff', Mock>;
   let status: BehaviorSubject<{ isAuthenticated: boolean }>;
   let http: HttpTestingController;
   let service: AnmeldungService;
@@ -25,14 +26,18 @@ describe('Anmeldung', () => {
   beforeEach(() => {
     sessionStorage.clear();
     status = new BehaviorSubject<{ isAuthenticated: boolean }>({ isAuthenticated: false });
-    oidc = jasmine.createSpyObj('OidcSecurityService',
-      ['checkAuth', 'checkAuthIncludingServer', 'getRefreshToken', 'authorize', 'preloadAuthWellKnownDocument', 'logoffAndRevokeTokens', 'logoff'],
-      { isAuthenticated$: status });
-    oidc.checkAuth.and.returnValue(of(angemeldet));
-    oidc.getRefreshToken.and.returnValue(of(''));
+    oidc = {
+      checkAuth: vi.fn(() => of(angemeldet)),
+      checkAuthIncludingServer: vi.fn(),
+      getRefreshToken: vi.fn(() => of('')),
+      authorize: vi.fn(),
+      preloadAuthWellKnownDocument: vi.fn(),
+      logoffAndRevokeTokens: vi.fn(),
+      logoff: vi.fn(() => of(null)),
+    };
     TestBed.configureTestingModule({
       providers: [
-        { provide: OidcSecurityService, useValue: oidc },
+        { provide: OidcSecurityService, useValue: { ...oidc, isAuthenticated$: status } },
         provideHttpClient(withInterceptors([sitzungInterceptor])),
         provideHttpClientTesting(),
         provideRouter([
@@ -58,9 +63,9 @@ describe('Anmeldung', () => {
   });
 
   it('erneuert beim Neuladen ein abgelaufenes Token', () => {
-    oidc.checkAuth.and.returnValue(of({ isAuthenticated: false } as LoginResponse));
-    oidc.getRefreshToken.and.returnValue(of('refresh'));
-    oidc.checkAuthIncludingServer.and.returnValue(of(angemeldet));
+    oidc.checkAuth.mockReturnValue(of({ isAuthenticated: false } as LoginResponse));
+    oidc.getRefreshToken.mockReturnValue(of('refresh'));
+    oidc.checkAuthIncludingServer.mockReturnValue(of(angemeldet));
 
     starten({ name: 'Theo Test', admin: false });
 
@@ -68,9 +73,9 @@ describe('Anmeldung', () => {
   });
 
   it('verlangt eine neue Anmeldung, wenn das Erneuern beim Neuladen scheitert', () => {
-    oidc.checkAuth.and.returnValue(of({ isAuthenticated: false } as LoginResponse));
-    oidc.getRefreshToken.and.returnValue(of('refresh'));
-    oidc.checkAuthIncludingServer.and.returnValue(throwError(() => new Error('abgelaufen')));
+    oidc.checkAuth.mockReturnValue(of({ isAuthenticated: false } as LoginResponse));
+    oidc.getRefreshToken.mockReturnValue(of('refresh'));
+    oidc.checkAuthIncludingServer.mockReturnValue(throwError(() => new Error('abgelaufen')));
 
     service.starten().subscribe();
 
@@ -83,7 +88,7 @@ describe('Anmeldung', () => {
 
     expect(service.benutzer()).toBeNull();
     expect(service.hinweis()).toContain('keinen Zugriff');
-    expect(service.ohneZugriff()).toBeTrue();
+    expect(service.ohneZugriff()).toBe(true);
   });
 
   it('startet auch ohne erreichbares Backend', () => {
@@ -91,7 +96,7 @@ describe('Anmeldung', () => {
 
     expect(service.benutzer()).toBeNull();
     expect(service.hinweis()).toContain('nicht erreichbar');
-    expect(service.ohneZugriff()).toBeFalse();
+    expect(service.ohneZugriff()).toBe(false);
   });
 
   it('schickt ohne Anmeldung zur Anmeldeseite und danach zurück zum Ziel', async () => {
@@ -130,8 +135,7 @@ describe('Anmeldung', () => {
 
   it('widerruft beim Abmelden und meldet auch ab, wenn der Widerruf scheitert', () => {
     starten({ name: 'Theo Test', admin: false });
-    oidc.logoffAndRevokeTokens.and.returnValue(throwError(() => new Error('Widerruf')));
-    oidc.logoff.and.returnValue(of(null));
+    oidc.logoffAndRevokeTokens.mockReturnValue(throwError(() => new Error('Widerruf')));
 
     service.abmelden();
 
@@ -141,7 +145,7 @@ describe('Anmeldung', () => {
   });
 
   it('verweist auf Papier, wenn Authentik ausfällt', () => {
-    oidc.preloadAuthWellKnownDocument.and.returnValue(throwError(() => new Error('weg')));
+    oidc.preloadAuthWellKnownDocument.mockReturnValue(throwError(() => new Error('weg')));
 
     service.anmelden();
 
