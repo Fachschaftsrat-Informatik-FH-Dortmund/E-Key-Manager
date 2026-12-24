@@ -4,7 +4,8 @@ Mockup: [E-Key-ManagerV1.2.pdf](https://github.com/tobi-blazor/E-Key-Manager/fil
 
 in angular frontent:
 - npm install
-- ng serve
+- npm start
+- Tests: npm test (braucht Chrome)
 
 restapi backend
 - npm install
@@ -25,7 +26,7 @@ backend (neu, ASP.NET Core auf .NET 10)
 - Einstellungen kommen aus Umgebungsvariablen (`Abschnitt__Name`), Geheimnisse lokal aus User Secrets:
   `dotnet user-secrets set "Abschnitt:Name" "Wert" --project src/EKeyManager.Backend`
 
-Die Karma-Tests in angular-frontend (`ng test`) scheitern derzeit alle und laufen deshalb nicht in der CI. Etappe 2 des Umbauplans ersetzt sie.
+Die Frontend-Tests laufen noch nicht in der CI, das folgt mit dem nächsten Paket aus Etappe 2.
 
 # I need help
 - Im Wiki findest du einige Hilfreiche Seiten

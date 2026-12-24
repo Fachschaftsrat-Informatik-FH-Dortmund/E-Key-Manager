@@ -3,7 +3,7 @@ import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {Ekey} from "../../models/ekey.model";
 import {Ausleihe} from "../../models/ausleihe.model";
 import { HttpClient } from "@angular/common/http";
-import {ToastrService} from "ngx-toastr";
+import { MeldungenService } from '../meldungen/meldungen.service';
 import {environment} from "../../environments/environment";
 
 @Component({
@@ -39,7 +39,7 @@ export class RueckgabeComponent {
   showAusleiheDetails = false;
   geschehen = "";
 
-  constructor(private http: HttpClient, private toastr: ToastrService) {
+  constructor(private http: HttpClient, private meldungen: MeldungenService) {
   }
 
   readonly ROOT_URL = environment.REST_URL;
@@ -56,7 +56,6 @@ export class RueckgabeComponent {
     this.http.get<Ausleihe[]>(this.ROOT_URL + "/ausleihen?" + suche + "=" + this.rueckgabe.value.id).subscribe({  //TODO ich hasse diesen Baum, aber es geht irgendwie
         next: (data) => {
           this.ausleihe = data[0];
-          console.log(data)
           if (this.ausleihe === undefined) {
 
             this.http.get<Ekey[]>(this.ROOT_URL + "/ekeys/" + this.rueckgabe.value.id).subscribe({
@@ -65,21 +64,21 @@ export class RueckgabeComponent {
 
                   if(this.ekey == undefined) {
                     if(this.rueckgabe.value.rueckgabeNachMatrNr) {
-                      this.toastr.error("Dieser Studi existiert nicht oder hat keine Ausleihe");
+                      this.meldungen.fehler("Dieser Studi existiert nicht oder hat keine Ausleihe");
                       return;
                     }else if (!this.rueckgabe.value.rueckgabeNachMatrNr) {
-                      this.toastr.error("Dieser E-Key existiert nicht");
+                      this.meldungen.fehler("Dieser E-Key existiert nicht");
                       return;
                     }
                   }
 
                   if(this.ekey.zustand!='gesperrt'||this.ekey.zustand=='gesperrt' && this.ekey.besitzer=='FSR') {
-                    this.toastr.error("Keine Ausleihe existiert");
+                    this.meldungen.fehler("Keine Ausleihe existiert");
                     return;
                   }
                   this.showAusleiheDetails = true;
                 }, error: (error) => {
-                  this.toastr.error(error.error, "Fehler");
+                  this.meldungen.fehler(error.error, "Fehler");
                 }
               }
             );
@@ -87,8 +86,7 @@ export class RueckgabeComponent {
             this.showAusleiheDetails = true;
           }
         }, error: (error) => {
-        this.toastr.error(error.error, "Fehler");
-          console.log(error.status);
+        this.meldungen.fehler(error.error, "Fehler");
         }
       }
     );
@@ -103,10 +101,9 @@ export class RueckgabeComponent {
           if (info.status == 200) {
             this.showAusleiheDetails = false;
             this.geschehen = "Rückgabe"
-            this.toastr.success("Rückgabe wurde eingefügt");
+            this.meldungen.erfolg("Rückgabe wurde eingefügt");
           } else {
-            this.toastr.error(info.error, "Ausleihe konnte nicht eingefügt werden");
-            console.log(info);
+            this.meldungen.fehler(info.error, "Ausleihe konnte nicht eingefügt werden");
           }
         }
       })
@@ -124,11 +121,10 @@ export class RueckgabeComponent {
           if (info.status == 200) {
             this.showAusleiheDetails = false;
             this.geschehen = "Sperrung"
-            this.toastr.success(this.ekey?.ekeyid, "Ekey wurde gesperrt");
+            this.meldungen.erfolg(String(this.ausleihe?.ekeyid), "Ekey wurde gesperrt");
 
           } else {
-            this.toastr.error(info.error, "Fehler");
-            console.log(info);
+            this.meldungen.fehler(info.error, "Fehler");
           }
         }
       })
@@ -147,10 +143,9 @@ export class RueckgabeComponent {
           if (info.status == 200) {
             this.showAusleiheDetails = false;
             this.geschehen = "Zurücknehmen";
-            this.toastr.success("ID"+ this.ekey?.ekeyid, "E-Key erfolgreich zurückgenommen");
+            this.meldungen.erfolg("ID"+ this.ekey?.ekeyid, "E-Key erfolgreich zurückgenommen");
           } else {
-            this.toastr.error(info.error, "Fehler beim zurück nehmen");
-            console.log("Fehler beim zurück nehmen! \n" + info)
+            this.meldungen.fehler(info.error, "Fehler beim zurück nehmen");
           }
         }
       })

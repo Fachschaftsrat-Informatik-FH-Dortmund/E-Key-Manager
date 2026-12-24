@@ -3,7 +3,7 @@ import { Component, inject, TemplateRef } from '@angular/core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
-import { ToastrService } from 'ngx-toastr';
+import { MeldungenService } from '../../meldungen/meldungen.service';
 import {environment} from "../../../environments/environment";
 
 @Component({
@@ -15,7 +15,7 @@ import {environment} from "../../../environments/environment";
 export class CreateEkeyModalComponent {
   private modalService = inject(NgbModal);
 
-  constructor(private http:HttpClient, private toastr: ToastrService) {
+  constructor(private http:HttpClient, private meldungen: MeldungenService) {
   }
 
   ekey = new FormGroup({
@@ -48,9 +48,9 @@ export class CreateEkeyModalComponent {
         error: info => {
 
           if (info.status == 201) {
-            this.toastr.success( "Id: " + id, 'E-Key erfolgreich hinzugefügt');
+            this.meldungen.erfolg("Id: " + id, 'E-Key erfolgreich hinzugefügt');
           }else {
-            this.toastr.error( info.error, 'Hinzufüge-Fehler bei ' + id);
+            this.meldungen.fehler(info.error, 'Hinzufüge-Fehler bei ' + id);
           }
         }
       })
