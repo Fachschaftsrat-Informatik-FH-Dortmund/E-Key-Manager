@@ -18,7 +18,7 @@ class Leerseite {}
 
 describe('Anmeldung', () => {
   const angemeldet = { isAuthenticated: true } as LoginResponse;
-  let oidc: Record<'checkAuth' | 'authorize' | 'preloadAuthWellKnownDocument' | 'logoffAndRevokeTokens' | 'logoff', Mock>;
+  let oidc: Record<'checkAuth' | 'checkAuthIncludingServer' | 'getRefreshToken' | 'authorize' | 'preloadAuthWellKnownDocument' | 'logoffAndRevokeTokens' | 'logoff', Mock>;
   let status: BehaviorSubject<{ isAuthenticated: boolean }>;
   let http: HttpTestingController;
   let service: AnmeldungService;
@@ -28,6 +28,8 @@ describe('Anmeldung', () => {
     status = new BehaviorSubject<{ isAuthenticated: boolean }>({ isAuthenticated: false });
     oidc = {
       checkAuth: vi.fn(() => of(angemeldet)),
+      checkAuthIncludingServer: vi.fn(),
+      getRefreshToken: vi.fn(() => of('')),
       authorize: vi.fn(),
       preloadAuthWellKnownDocument: vi.fn(),
       logoffAndRevokeTokens: vi.fn(),
@@ -58,6 +60,27 @@ describe('Anmeldung', () => {
 
     expect(service.benutzer()).toEqual({ name: 'Ada Test', admin: true });
     expect(service.hinweis()).toBeNull();
+  });
+
+  it('erneuert beim Neuladen ein abgelaufenes Token', () => {
+    oidc.checkAuth.mockReturnValue(of({ isAuthenticated: false } as LoginResponse));
+    oidc.getRefreshToken.mockReturnValue(of('refresh'));
+    oidc.checkAuthIncludingServer.mockReturnValue(of(angemeldet));
+
+    starten({ name: 'Theo Test', admin: false });
+
+    expect(service.benutzer()?.name).toBe('Theo Test');
+  });
+
+  it('verlangt eine neue Anmeldung, wenn das Erneuern beim Neuladen scheitert', () => {
+    oidc.checkAuth.mockReturnValue(of({ isAuthenticated: false } as LoginResponse));
+    oidc.getRefreshToken.mockReturnValue(of('refresh'));
+    oidc.checkAuthIncludingServer.mockReturnValue(throwError(() => new Error('abgelaufen')));
+
+    service.starten().subscribe();
+
+    expect(service.benutzer()).toBeNull();
+    expect(service.hinweis()).toContain('abgelaufen');
   });
 
   it('lässt Konten ohne Gruppe nicht hinein und sagt warum', () => {

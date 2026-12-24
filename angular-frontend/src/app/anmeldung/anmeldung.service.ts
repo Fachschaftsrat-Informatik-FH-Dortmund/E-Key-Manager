@@ -2,8 +2,8 @@ import { Location } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { OidcSecurityService } from 'angular-auth-oidc-client';
-import { Observable, catchError, of, switchMap, tap } from 'rxjs';
+import { LoginResponse, OidcSecurityService } from 'angular-auth-oidc-client';
+import { Observable, catchError, of, switchMap, tap, timeout } from 'rxjs';
 
 export interface Benutzer {
   name: string | null;
@@ -34,6 +34,7 @@ export class AnmeldungService {
     });
 
     return this.oidc.checkAuth().pipe(
+      switchMap((ergebnis) => (ergebnis.isAuthenticated ? of(ergebnis) : this.erneuern(ergebnis))),
       switchMap(({ isAuthenticated, errorMessage }) => {
         if (isAuthenticated) {
           return this.http.get<Benutzer>('/api/ich');
@@ -59,6 +60,17 @@ export class AnmeldungService {
             : 'Der E-Key-Manager ist gerade nicht erreichbar. Bitte später noch einmal versuchen.',
         );
         return of(null);
+      }),
+    );
+  }
+
+  /** Beim Neuladen kann das Access-Token abgelaufen sein, während die Sitzung noch gilt. */
+  private erneuern(ergebnis: LoginResponse): Observable<LoginResponse> {
+    return this.oidc.getRefreshToken().pipe(
+      switchMap((token) => (token ? this.oidc.checkAuthIncludingServer().pipe(timeout(10_000)) : of(ergebnis))),
+      catchError(() => {
+        this.hinweis.set('Deine Sitzung ist abgelaufen. Bitte melde dich neu an.');
+        return of({ ...ergebnis, errorMessage: undefined });
       }),
     );
   }
