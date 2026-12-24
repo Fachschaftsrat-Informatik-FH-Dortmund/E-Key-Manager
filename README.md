@@ -15,7 +15,7 @@ vertragseite
 - node app.js
 
 backend (neu, ASP.NET Core auf .NET 10)
-- ersetzt schrittweise `restapi`, siehe [Umbauplan](docs/umbauplan.md). Bisher nur `/health`
+- ersetzt schrittweise `restapi`, siehe [Umbauplan](docs/umbauplan.md). Bisher Health-Endpunkte und Anmeldung
 - Voraussetzung: [.NET-10-SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - cd backend
 - dotnet run --project src/EKeyManager.Backend
@@ -25,6 +25,7 @@ backend (neu, ASP.NET Core auf .NET 10)
 - Migrationen laufen nie beim Start, sondern nur bewusst: `dotnet run --project src/EKeyManager.Backend -- migrieren` (auf dem Server `dotnet EKeyManager.Backend.dll migrieren`). Voraussetzung ist eine Datenbank aus `db.sql`. Vor der Produktivdatenbank: Backup, Schema mit `db.sql` abgleichen, Konsistenzprüfung
 - Neue Migration: `dotnet tool restore`, dann `dotnet ef migrations add <Name> --project src/EKeyManager.Backend -o Datenbank/Migrationen`
 - Widersprüche im Datenbestand suchen: [konsistenzpruefung.sql](backend/sql/konsistenzpruefung.sql), liest nur
+- Anmeldung: Access-Token von Authentik, Einrichtung in [deploy/authentik.md](deploy/authentik.md). Jede Route außer `/health` und `/health/datenbank` verlangt eine der beiden Gruppen, das prüft `RoutenrechteTests`
 - Einstellungen kommen aus Umgebungsvariablen (`Abschnitt__Name`), Geheimnisse lokal aus User Secrets:
   `dotnet user-secrets set "Abschnitt:Name" "Wert" --project src/EKeyManager.Backend`
 

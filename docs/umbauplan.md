@@ -21,7 +21,11 @@ Getroffen in der Fragerunde am 23.12.2026.
 | Backend | ASP.NET Core ersetzt Express. .NET 10, weil es die LTS-Version ist |
 | Altes Backend | Keine Arbeiten mehr am Express-Code |
 | Anmeldung | OIDC gegen `auth.fsrfb4.de`, Firebase entfällt |
-| Rollen | Zwei: Ausgabe und Admin |
+| Rollen | Zwei: Ausgabe und Admin. Sperren dürfen beide, entsperren nur Admins |
+| Sitzung | Neue Anmeldung nach 12 Stunden |
+| Ausfall von Authentik | Ausgabe auf Papier, später nachtragen. Kein Notfallkonto |
+| Sicherheit | Maßnahmen und Prüfliste im [Sicherheitskonzept](sicherheitskonzept.md) |
+| Arbeit mit KI | Branches und PRs ohne Rückfrage, Merge nach Abschnitt 8 |
 | Client-Zertifikat | Wird abgeschafft, Reihenfolge siehe Etappe 3 |
 | Umstellung | Schrittweise |
 | Betrieb | systemd-Dienst und GitHub-Workflow nach dem Muster von FSRaaS |
@@ -41,7 +45,8 @@ FSR-Server.
 | Bestand, Ausleihen und Verlauf ansehen | ja | ja |
 | Ausleihen, zurücknehmen, Vertrag drucken | ja | ja |
 | E-Keys anlegen, bearbeiten, löschen | nein | ja |
-| Sperren, entsperren, gesperrte Keys zurücknehmen | nein | ja |
+| Sperren | ja | ja |
+| Entsperren, gesperrte Keys zurücknehmen | nein | ja |
 | Rückmeldeaktion starten, Sperrungen freigeben | nein | ja |
 
 Die Rechte prüft das Backend. Die Oberfläche blendet Aktionen nur aus. Konten ohne eine
@@ -174,7 +179,7 @@ In FSRaaS als INT-014 vorgesehen.
 |---|---|---|
 | Deckt sich die Produktivdatenbank mit `db.sql`? | IT | Etappe 1 |
 | Das Abschaffen des Zertifikats weicht von der SSO-Roadmap ab. Trägt der FSR das mit? | FSR / IT | Etappe 3 |
-| Welche Absenderadresse nutzt die Rückmeldung? | IT | Etappe 4 |
+| Welche Absenderadresse nutzt der Mailversand, und wer bekommt die Mail bei Sperrungen? | IT / FSR | Etappe 4 |
 | Wie hoch ist die Löschfrist, und was gilt für Kassenbuchungen? | FSR | Etappe 6 |
 | Zählt die Kasse einbehaltenes Pfand falsch, wenn jemand nach einer Sperrung erneut ausleiht? Sie ordnet nach Matrikelnummer statt nach Ausleihe zu | Kasse | unabhängig |
 
@@ -257,6 +262,7 @@ PR 2 ist der wichtigste: Er macht das Pfandverhalten messbar, bevor es jemand ä
 |---|---|
 | 1 | #31 Fehlerbehandlung, #77 PATCH statt POST, #88 Ausleihe-Refactoring, #89 Vertragsdruck in die API |
 | 2 | #32, #48, #84, #91 Ausleihübersicht und Verlauf, #58, #74 Navigation, #63 Rückfrage beim Sperren |
-| Noch zu entscheiden | #42 Mail bei Verlust oder Sperrung, #54 letzten Bearbeiter erfassen, #82 Sperren nach Mailadresse, #90 Mail beim Ausleihen verifizieren |
+| 1 | #54 letzten Bearbeiter erfassen (Tabelle `vorgang`, PR 6 und 7), #82 E-Key über die Mailadresse finden und sperren (PR 7) |
+| 4 | #42 Mail bei Verlust oder Sperrung, #90 Mailadresse beim Ausleihen verifizieren |
 
-#54 passt gut zu Etappe 1, weil mit Authentik jede Aktion einer Person zugeordnet ist.
+#42 und #90 warten auf den Mailversand aus Etappe 4.

@@ -1,4 +1,5 @@
 using System.Reflection;
+using EKeyManager.Backend.Anmeldung;
 using EKeyManager.Backend.Datenbank;
 using EKeyManager.Backend.Infrastructure;
 
@@ -11,6 +12,7 @@ var version = Assembly.GetExecutingAssembly()
 var builder = WebApplication.CreateBuilder(args);
 builder.AddGrundgeruest();
 builder.AddDatenbank();
+builder.AddAnmeldung();
 
 var migrieren = args is ["migrieren"];
 if (migrieren)
@@ -27,9 +29,13 @@ if (migrieren)
 }
 
 app.UseGrundgeruest();
+app.UseAnmeldung();
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok", version }));
+app.MapGet("/health", () => Results.Ok(new { status = "ok", version })).AllowAnonymous();
 app.MapDatenbankHealth();
+
+var api = app.MapGroup("/api");
+api.MapIch();
 
 app.Run();
 return 0;

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 
 namespace EKeyManager.Backend.Tests;
 
@@ -37,7 +38,7 @@ public class HealthTests(WebApplicationFactory<Program> factory) : IClassFixture
     [Fact]
     public async Task Unbekannter_Pfad_liefert_404_als_Problem_Details()
     {
-        var antwort = await factory.CreateClient().GetAsync("/gibt-es-nicht", TestContext.Current.CancellationToken);
+        var antwort = await Angemeldet().GetAsync("/gibt-es-nicht", TestContext.Current.CancellationToken);
 
         await Problem.Pruefen(antwort, HttpStatusCode.NotFound, "not_found");
     }
@@ -45,8 +46,13 @@ public class HealthTests(WebApplicationFactory<Program> factory) : IClassFixture
     [Fact]
     public async Task Falsche_Methode_liefert_405_als_Problem_Details()
     {
-        var antwort = await factory.CreateClient().PostAsync("/health", null, TestContext.Current.CancellationToken);
+        var antwort = await Angemeldet().PostAsync("/health", null, TestContext.Current.CancellationToken);
 
         await Problem.Pruefen(antwort, HttpStatusCode.MethodNotAllowed, "method_not_allowed");
     }
+
+    // Ohne Anmeldung verrät der Dienst nicht einmal, welche Pfade es gibt.
+    private HttpClient Angemeldet() => factory
+        .WithWebHostBuilder(host => host.ConfigureTestServices(Testanmeldung.Einrichten))
+        .CreateClient().Als(Testanmeldung.Ausgabe);
 }
