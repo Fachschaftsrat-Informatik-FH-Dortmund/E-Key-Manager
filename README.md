@@ -15,7 +15,7 @@ vertragseite
 - node app.js
 
 backend (neu, ASP.NET Core auf .NET 10)
-- ersetzt schrittweise `restapi`, siehe [Umbauplan](docs/umbauplan.md). Bisher Anmeldung, Bestand, Ausleihe, Rückgabe und Sperrung
+- ersetzt schrittweise `restapi`, siehe [Umbauplan](docs/umbauplan.md). Bisher Anmeldung, Bestand, Ausleihe, Rückgabe, Sperrung und Vertragsdruck
 - Voraussetzung: [.NET-10-SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - cd backend
 - dotnet run --project src/EKeyManager.Backend
