@@ -1,87 +1,56 @@
-<div class="container text-center">
-  <div class="row justify-content-center ">
-    <h1 class="mt-2 mb-3">Rückgabe</h1>
-    @if (!showAusleiheDetails) {
-      <div class="col col-sm-11 col-lg-7">
-        <form [formGroup]="rueckgabe" (ngSubmit)="getAusleihe()">
-          <div>
-            <input type="radio" class="btn-check" id="option1" autocomplete="off" formControlName="rueckgabeNachMatrNr"
-              [value]="false" (click)="changeMode(false)">
-            <label class="btn btn-outline-primary m-2" for="option1">nach
-            KeyId</label>
+<div class="row justify-content-center">
+  <div class="col-sm-11 col-lg-7">
+    <h1 class="mt-3 mb-3 text-center">Rückgabe</h1>
 
-            <input type="radio" class="btn-check" id="option2" checked autocomplete="off"
-              formControlName="rueckgabeNachMatrNr"
-              [value]="true" (click)="changeMode(true)">
-            <label class="btn btn-outline-primary m-2" for="option2">nach MatNr</label>
+    @if (treffer(); as gefunden) {
+      @for (ausleihe of gefunden.offen; track ausleihe.ausleihNr) {
+        <section class="card mb-3">
+          <div class="card-body">
+            <h2 class="card-title fs-5">E-Key {{ ausleihe.ekeyId ?? 'ohne ID' }}</h2>
+            <dl class="row mb-3">
+              <dt class="col-sm-5">Name</dt>
+              <dd class="col-sm-7">{{ ausleihe.student?.vorname }} {{ ausleihe.student?.nachname }}</dd>
+              <dt class="col-sm-5">Matrikelnummer</dt>
+              <dd class="col-sm-7">{{ ausleihe.student?.matrikelnummer ?? 'unbekannt' }}</dd>
+              <dt class="col-sm-5">Ausgeliehen am</dt>
+              <dd class="col-sm-7">{{ ausleihe.beginn | date: 'dd.MM.yyyy' }}</dd>
+              <dt class="col-sm-5">Pfand</dt>
+              <dd class="col-sm-7">{{ ausleihe.pfand ?? 0 }} €</dd>
+              <dt class="col-sm-5">Letzte Rückmeldung</dt>
+              <dd class="col-sm-7">{{ (ausleihe.letzteRueckmeldung | date: 'dd.MM.yyyy') ?? 'keine' }}</dd>
+              @if (ausleihe.notiz) {
+                <dt class="col-sm-5">Notiz</dt>
+                <dd class="col-sm-7 text-break">{{ ausleihe.notiz }}</dd>
+              }
+            </dl>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-primary" [disabled]="laeuft()" (click)="zurueckgeben(ausleihe)">Rückgabe abschließen</button>
+              @if (ausleihe.ekeyId; as ekeyId) {
+                <button type="button" class="btn btn-danger" [disabled]="laeuft()" (click)="sperren(ekeyId)">Verloren, E-Key sperren</button>
+              }
+            </div>
           </div>
-
-          @if (rueckgabe.value.rueckgabeNachMatrNr === true) {
-            <div class="input-group mb-3">
-              <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
-              <input type="text" class="form-control" placeholder="Matrikelnummer" aria-label="Matrikelnummer"
-                formControlName="id">
-            </div>
-          } @else if (rueckgabe.value.rueckgabeNachMatrNr === false) {
-            <div class="input-group mb-3">
-              <span class="input-group-text"><i class="bi bi-key-fill"></i></span>
-              <input type="text" class="form-control" placeholder="E-Key-ID" aria-label="E-Key-ID"
-                formControlName="id">
-            </div>
-
+        </section>
+      } @empty {
+        <div class="alert alert-warning">
+          Der E-Key {{ gefunden.ekey?.ekeyId }} ist gesperrt. Es darf kein Pfand ausgezahlt werden.
+          @if (!benutzer()?.admin) {
+            Zurücknehmen kann ihn nur ein Admin.
           }
-          @if (rueckgabe.value.rueckgabeNachMatrNr != undefined) {
-            <button type="submit" class="btn btn-primary mb-3" [disabled]="!rueckgabe.valid">Weiter zur Übersicht
-            </button>
-          }
-          <!-- <p>Form value: {{ rueckgabe.value | json }}</p>-->
-        </form>
-      </div>
-
-
-    } @else if (showAusleiheDetails && ausleihe != undefined) {
-      <div>
-        <div class="d-flex mb-3 mt-4 justify-content-center">
-          <ul class="list-group text-start">
-            <li class="list-group-item">AusleihNr</li>
-            <li class="list-group-item">E-Key-ID</li>
-            <li class="list-group-item">Matrikelnumer</li>
-            <li class="list-group-item">Beginn</li>
-            <li class="list-group-item">Ende</li>
-            <li class="list-group-item">Studibescheinigung</li>
-            <li class="list-group-item">Letzte Rückmeldung</li>
-            <li class="list-group-item">Notiz</li>
-          </ul>
-
-          <ul class="list-group text-start">
-            <li class="list-group-item">{{ ausleihe.ausleihnr }}</li>
-            <li class="list-group-item">{{ ausleihe.ekeyid }}</li>
-            <li class="list-group-item">{{ ausleihe.matrnr }}</li>
-            <li class="list-group-item">{{ ausleihe.beginn }}</li>
-            <li class="list-group-item">{{ ausleihe.ende == null ? 'unbekannt' : ausleihe.ende }}</li>
-            <li class="list-group-item">{{ ausleihe.hat_studienbescheinigung ? 'vorhanden' : 'nicht vorhanden' }}</li>
-            <li
-              class="list-group-item">{{ ausleihe.letztemeldung == null ? 'unbekannt' : ausleihe.letztemeldung }}
-            </li>
-            <textarea [value]="ausleihe.notiz" class="form-control list-group-item" placeholder="Notizen"
-            aria-label="Notizen"></textarea>
-          </ul>
         </div>
-        <button class="btn btn-secondary ms-3" (click)="back()">zurück</button>
-        <button class="btn btn-danger m-3" (click)="keysperren()">E-Key sperren</button>
-        <button class="btn btn-primary m-3" (click)="rueckgabeStarten()">Rückgabe abschließen</button>
-      </div>
-    } @else if (showAusleiheDetails && ekey != undefined) {
-      @if (ekey.zustand=='gesperrt' && ekey.besitzer!='FSR') {
-        <div>
-          <!--ekey ist gesperrt gewesen -->
-          <p>Dieser E-Key ist gesperrt. Es darf kein Pfand ausgezahlt werden.</p>
-          @if (!benutzer()?.admin) { <p>Zurücknehmen kann ihn nur ein Admin.</p> }
-          <button class="btn btn-secondary ms-3" (click)="back()">zurück</button>
-          @if (benutzer()?.admin) { <button class="btn btn-primary m-3" (click)="zuruecknehmenVonGesperrt()">Zurück nehmen</button> }
-        </div>
+        @if (benutzer()?.admin) {
+          <button type="button" class="btn btn-primary mb-3" [disabled]="laeuft()" (click)="zuruecknehmen(gefunden.ekey!.ekeyId)">Gesperrten E-Key zurücknehmen</button>
+        }
       }
+      <button type="button" class="btn btn-secondary" (click)="treffer.set(null)">Zurück</button>
+    } @else {
+      <form [formGroup]="suche" (ngSubmit)="suchen()">
+        <label class="form-label" for="begriff">E-Key-ID, Matrikelnummer oder E-Mail</label>
+        <div class="input-group">
+          <input id="begriff" class="form-control" formControlName="begriff" autocomplete="off" autofocus />
+          <button type="submit" class="btn btn-primary" [disabled]="suche.invalid || laeuft()">Suchen</button>
+        </div>
+      </form>
     }
-
   </div>
 </div>

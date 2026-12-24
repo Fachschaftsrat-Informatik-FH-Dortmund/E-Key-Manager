@@ -1,53 +1,43 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient } from "@angular/common/http";
-import {Ekey} from "../../models/ekey.model";
-import {saveAs} from "file-saver";
-import { environment } from '../../environments/environment';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
+import { ApiService } from '../api/api.service';
+import { fehlertext } from '../api/fehler';
+import { Besitzer, Ekey, Zustand } from '../api/typen';
+import { herunterladen } from '../gemeinsam/herunterladen';
+import { MeldungenService } from '../meldungen/meldungen.service';
 
 @Component({
-    selector: 'app-dashboard',
-    templateUrl: './dashboard.component.html',
-    styleUrl: './dashboard.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager
+  selector: 'app-dashboard',
+  imports: [RouterLink],
+  templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent {
-  readonly ROOT_URL= environment.REST_URL+"/ekeys/"
-  constructor(private http: HttpClient) { }
-  tresorKeycount=0;
-  gesperrtTresorKeycount=0;
-  ausgegebenKeycount=0;
-  gesamtworkingKeycount=0;
+  private readonly ekeys = signal<Ekey[] | null>(null);
 
+  protected readonly imTresor = this.anzahl('funktioniert', 'FSR');
+  protected readonly ausgegeben = this.anzahl('funktioniert', 'Student');
+  protected readonly funktionierend = this.anzahl('funktioniert');
+  protected readonly zuEntsperren = computed(() => this.ekeys()?.filter((e) => e.zustand === 'gesperrt' && e.besitzer === 'FSR') ?? []);
 
-  ngOnInit() {
-
-    this.http.get<number>(this.ROOT_URL+"/count?zustand=funktioniert&besitzer=FSR").subscribe({next:(stand)=> {
-        this.tresorKeycount=stand;
-    }})
-
-    this.http.get<number>(this.ROOT_URL+"/count?zustand=funktioniert&besitzer=Student").subscribe({next:(stand)=> {
-        this.ausgegebenKeycount=stand;
-      }})
-
-    this.http.get<number>(this.ROOT_URL+"/count?zustand=funktioniert").subscribe({next:(stand)=> {
-        this.gesamtworkingKeycount=stand;
-      }})
-    this.http.get<number>(this.ROOT_URL+"/count?zustand=gesperrt&besitzer=FSR").subscribe({next:(stand)=> {
-        this.gesperrtTresorKeycount=stand;
-      }})
-
+  constructor() {
+    const meldungen = inject(MeldungenService);
+    inject(ApiService)
+      .ekeys()
+      .subscribe({
+        next: (ekeys) => this.ekeys.set(ekeys),
+        error: (fehler: unknown) => meldungen.fehler(fehlertext(fehler)),
+      });
   }
 
-  listeGenerieren() {
-    this.http.get<Ekey[]>(this.ROOT_URL+"?zustand=gesperrt&besitzer=FSR").subscribe({next:(data)=> {
-        let cvs="";
-        data.forEach((key)=>{
-          cvs+=key.ekeyid+"\n"
-        })
-        const blob = new Blob([cvs], { type: 'text/plain;charset=utf-8' });
-        saveAs(blob, 'zuentsperren.csv');
-      }})
+  protected listeSpeichern(): void {
+    herunterladen('zuentsperren.csv', this.zuEntsperren().map((e) => `${e.ekeyId}\n`).join(''));
+  }
 
+  /** Vor dem Laden ein Strich statt einer falschen Null. */
+  private anzahl(zustand: Zustand, besitzer?: Besitzer) {
+    return computed(
+      () => this.ekeys()?.filter((e) => e.zustand === zustand && (!besitzer || e.besitzer === besitzer)).length ?? '–',
+    );
   }
 }

@@ -6,7 +6,6 @@ import { NgOptimizedImage } from '@angular/common';
 @Component({
     selector: 'app-navbar',
     templateUrl: './navbar.component.html',
-    styleUrl: './navbar.component.css',
     imports: [NgOptimizedImage]
 })
 export class NavbarComponent {
