@@ -5,7 +5,7 @@ import {Ekey} from "../../models/ekey.model";
 import { HttpClient } from "@angular/common/http";
 import {FormBuilder, Validators} from "@angular/forms";
 import {Router} from "@angular/router";
-import {ToastrService} from "ngx-toastr";
+import { MeldungenService } from '../meldungen/meldungen.service';
 import { environment } from '../../environments/environment';
 
 
@@ -18,7 +18,7 @@ import { environment } from '../../environments/environment';
 export class AusleiheComponent {
   readonly ROOT_URL = environment.REST_URL;
   readonly VERTRAG_URL=  environment.VERTRAG_URL;
-  constructor(private http: HttpClient, private formBuilder:FormBuilder, private router: Router, private toastr: ToastrService ) {
+  constructor(private http: HttpClient, private formBuilder:FormBuilder, private router: Router, private meldungen: MeldungenService ) {
   }
 
   student = this.formBuilder.group({
@@ -67,7 +67,7 @@ export class AusleiheComponent {
         if (l.length == 0) {
           this.step++;
         } else {
-            this.toastr.error(l[0].matrnr  + " besitzt bereits "+l[0].ekeyid, "Ausleihe existiert bereits");
+            this.meldungen.fehler(l[0].matrnr  + " besitzt bereits "+l[0].ekeyid, "Ausleihe existiert bereits");
         }
       }
     }
@@ -79,28 +79,28 @@ export class AusleiheComponent {
       next: (l) => {
 
         if (l.length == 0) {
-          this.toastr.error("E-Key existiert nicht");
+          this.meldungen.fehler("E-Key existiert nicht");
           return;
         }
         this.ekeyBerechtigung = l[0].berechtigung;
         if (l[0].besitzer != "FSR") {
-            this.toastr.error("Besitzer: "+l[0].besitzer,"E-Key nicht im Besitz des FSR ");
+            this.meldungen.fehler("Besitzer: "+l[0].besitzer,"E-Key nicht im Besitz des FSR ");
           return;
         }
           if(l[0].zustand != "funktioniert"){
-          this.toastr.error("E-Key ist " + l[0].zustand, "Ungültiger Zustand");
+          this.meldungen.fehler("E-Key ist " + l[0].zustand, "Ungültiger Zustand");
           return;
         }
         if (l.length > 0 && l[0].besitzer == "FSR" && l[0].zustand == "funktioniert") {
             if(l[0].berechtigung == "STUD") {
-            this.toastr.info("STUD-Ekey", "E-Key ist gültig");
+            this.meldungen.info("STUD-Ekey", "E-Key ist gültig");
             }else {
-            this.toastr.warning("Berechtigung: " + l[0].berechtigung, "Ekey besitzt höhere Rechte");
+            this.meldungen.warnung("Berechtigung: " + l[0].berechtigung, "Ekey besitzt höhere Rechte");
           }
           this.openPrinter();
           this.step++;
         } else {
-          this.toastr.error("Unbekannter Fehler", "Fehler");
+          this.meldungen.fehler("Unbekannter Fehler", "Fehler");
         }
       }
     }
@@ -120,26 +120,24 @@ export class AusleiheComponent {
       ausleihe = new Ausleihe(0, parseInt( <string> this.student.value.matrnr), <string> this.prozessInfos.value.ekeyid, new Date(), true, <string> this.prozessInfos.value.ausleihenotiz)
     }
 
-    console.log(this.student.value)
-    console.log(ausleihe)
     //Student
     this.http.post(this.ROOT_URL + "/studenten", this.student.value, {observe: 'response'}).subscribe({
       error: info => {
         if (info.status == 201 || info.status == 409) {
-          this.toastr.success( "Id: "+ausleihe.matrnr, 'Student erfolgreich hinzugefügt');
+          this.meldungen.erfolg("Id: "+ausleihe.matrnr, 'Student erfolgreich hinzugefügt');
           //Ausleihe
           this.http.post(this.ROOT_URL + "/ausleihen", ausleihe, {observe: 'response'}).subscribe({
             error: info => {
               if (info.status == 201) {
-                this.toastr.success( ausleihe.matrnr+", "+ausleihe.ekeyid, 'Ausleihe erfolgreich hinzugefügt');
+                this.meldungen.erfolg(ausleihe.matrnr+", "+ausleihe.ekeyid, 'Ausleihe erfolgreich hinzugefügt');
                 this.router.navigateByUrl('/');
               } else {
-                this.toastr.error( info.error, 'Hinzufüge-Fehler bei Ausleihe ' + ausleihe.ekeyid);
+                this.meldungen.fehler(info.error, 'Hinzufüge-Fehler bei Ausleihe ' + ausleihe.ekeyid);
               }
             }
           })
         } else {
-          this.toastr.error( info.error, 'Hinzufüge-Fehler bei Student ' + ausleihe.matrnr);
+          this.meldungen.fehler(info.error, 'Hinzufüge-Fehler bei Student ' + ausleihe.matrnr);
         }
       }
     });

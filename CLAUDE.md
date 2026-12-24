@@ -12,7 +12,7 @@ Sicherheitslücken in Code, Commits, Issues oder PR-Texten.
 | Ordner | Inhalt |
 |---|---|
 | `backend/` | Neues Backend, ASP.NET Core auf .NET 10, mit xUnit-Tests |
-| `angular-frontend/` | Oberfläche, derzeit Angular 19 mit Firebase und SSR |
+| `angular-frontend/` | Oberfläche, derzeit Angular 19 mit Firebase |
 | `restapi/`, `vertragseite/`, `db.sql` | Altbestand, produktiv im Einsatz. **Nicht ändern**, entfällt nach der Umstellung |
 
 ## Befehle
@@ -28,10 +28,8 @@ dotnet restore -p:PaketpruefungVerbindlich=true   # Paketprüfung wie in der CI
 cd angular-frontend
 npm ci
 npm run build
+npm test                                          # braucht Chrome
 ```
-
-`npm test` im Frontend ist keine brauchbare Prüfung: Alle 10 Karma-Tests scheitern an
-fehlenden Providern. Nicht reparieren, Etappe 2 ersetzt sie.
 
 ## Zielarchitektur
 

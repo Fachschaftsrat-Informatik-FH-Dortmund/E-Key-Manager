@@ -2,7 +2,7 @@ import {Component, inject, TemplateRef} from '@angular/core';
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import { FormControl, FormGroup, Validators} from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
-import {ToastrService} from "ngx-toastr";
+import { MeldungenService } from '../../meldungen/meldungen.service';
 import {environment} from "../../../environments/environment";
 
 @Component({
@@ -13,7 +13,7 @@ import {environment} from "../../../environments/environment";
 })
 export class EntsperrEkeyModalComponent {
   private modalService = inject(NgbModal);
-  constructor(private http: HttpClient, private toastr: ToastrService) {
+  constructor(private http: HttpClient, private meldungen: MeldungenService) {
   }
 
   ekey = new FormGroup({
@@ -34,9 +34,9 @@ export class EntsperrEkeyModalComponent {
         error: info => {
 
           if (info.status == 200) {
-            this.toastr.success( "Id: " + id, 'Erfolgreich entsperrt');
+            this.meldungen.erfolg("Id: " + id, 'Erfolgreich entsperrt');
           }else {
-            this.toastr.error(info.error, 'Entsperr-Fehler bei ' + id);
+            this.meldungen.fehler(info.error, 'Entsperr-Fehler bei ' + id);
           }
         }
       })
