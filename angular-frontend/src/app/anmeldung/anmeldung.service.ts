@@ -1,14 +1,12 @@
 import { Location } from '@angular/common';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LoginResponse, OidcSecurityService } from 'angular-auth-oidc-client';
 import { Observable, catchError, of, switchMap, tap, timeout } from 'rxjs';
 
-export interface Benutzer {
-  name: string | null;
-  admin: boolean;
-}
+import { ApiService } from '../api/api.service';
+import { Ich } from '../api/typen';
 
 const ZIEL = 'ziel-nach-anmeldung';
 
@@ -16,17 +14,17 @@ const ZIEL = 'ziel-nach-anmeldung';
 @Injectable({ providedIn: 'root' })
 export class AnmeldungService {
   private readonly oidc = inject(OidcSecurityService);
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(ApiService);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
 
-  readonly benutzer = signal<Benutzer | null>(null);
+  readonly benutzer = signal<Ich | null>(null);
   readonly hinweis = signal<string | null>(null);
   /** Angemeldet, aber in keiner der beiden Gruppen. */
   readonly ohneZugriff = signal(false);
 
   /** Läuft vor der ersten Navigation und scheitert nie, damit immer eine Seite erscheint. */
-  starten(): Observable<Benutzer | null> {
+  starten(): Observable<Ich | null> {
     this.oidc.isAuthenticated$.subscribe(({ isAuthenticated }) => {
       if (!isAuthenticated && this.benutzer()) {
         this.abgelaufen();
@@ -37,7 +35,7 @@ export class AnmeldungService {
       switchMap((ergebnis) => (ergebnis.isAuthenticated ? of(ergebnis) : this.erneuern(ergebnis))),
       switchMap(({ isAuthenticated, errorMessage }) => {
         if (isAuthenticated) {
-          return this.http.get<Benutzer>('/api/ich');
+          return this.api.ich();
         }
         if (errorMessage) {
           this.hinweis.set('Die Anmeldung hat nicht geklappt. Bitte noch einmal versuchen.');

@@ -1,32 +1,29 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { saveAs } from "file-saver";
+import { Component, inject } from '@angular/core';
 
-import { HttpClient } from "@angular/common/http";
-import {Student} from "../../models/student.model";
-import {environment} from "../../environments/environment";
-
+import { ApiService } from '../api/api.service';
+import { fehlertext } from '../api/fehler';
+import { herunterladen } from '../gemeinsam/herunterladen';
+import { MeldungenService } from '../meldungen/meldungen.service';
 
 @Component({
-    selector: 'app-rueckmeldung',
-    templateUrl: './rueckmeldung.component.html',
-    styleUrl: './rueckmeldung.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager
+  selector: 'app-rueckmeldung',
+  template: `
+    <h1 class="mt-3 mb-3">Rückmeldung</h1>
+    <p>Mailadressen aller Personen, die gerade einen E-Key haben, mit Komma getrennt. Beim Versand bitte ins BCC-Feld.</p>
+    <button type="button" class="btn btn-primary" (click)="speichern()">Mailliste speichern</button>
+  `,
 })
 export class RueckmeldungComponent {
-  constructor(private http: HttpClient) {
-  }
-  gentxt(){
-    //mit komma seperiert
-  let data=""
-    this.http.get<Student[]>(environment.REST_URL+"/studenten/aktive").subscribe({
-        next: (auleihen) => {
-          auleihen.forEach((auleihe)=> data+=auleihe.email+",")
-          data= data.slice(0,-1);
-          const blob = new Blob([data], { type: 'text/plain;charset=utf-8' });
-          saveAs(blob, 'mailinglisteRueckmeldung.txt');
-        }
-      }
-    )
+  private readonly api = inject(ApiService);
+  private readonly meldungen = inject(MeldungenService);
 
+  protected speichern(): void {
+    this.api.ausleihen().subscribe({
+      next: (ausleihen) => {
+        const adressen = new Set(ausleihen.flatMap((a) => a.student?.email ?? []));
+        herunterladen('mailinglisteRueckmeldung.txt', [...adressen].join(','));
+      },
+      error: (fehler: unknown) => this.meldungen.fehler(fehlertext(fehler)),
+    });
   }
 }
