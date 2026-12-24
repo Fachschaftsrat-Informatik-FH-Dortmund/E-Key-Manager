@@ -1,12 +1,15 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 
+import { AnmeldungService, Benutzer } from '../anmeldung/anmeldung.service';
 import { MeldungenService } from '../meldungen/meldungen.service';
 import { RueckgabeComponent } from './rueckgabe.component';
 
 describe('RueckgabeComponent', () => {
+  const benutzer = signal<Benutzer | null>(null);
   let fixture: ComponentFixture<RueckgabeComponent>;
   let seite: HTMLElement;
   let http: HttpTestingController;
@@ -15,7 +18,7 @@ describe('RueckgabeComponent', () => {
     TestBed.configureTestingModule({
       declarations: [RueckgabeComponent],
       imports: [ReactiveFormsModule],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AnmeldungService, useValue: { benutzer } }],
     });
     fixture = TestBed.createComponent(RueckgabeComponent);
     seite = fixture.nativeElement;
@@ -54,11 +57,18 @@ describe('RueckgabeComponent', () => {
     );
   });
 
-  it('warnt bei einem gesperrten E-Key vor der Auszahlung', () => {
+  it('lässt gesperrte E-Keys nur von Admins zurücknehmen und warnt vor der Auszahlung', () => {
+    benutzer.set({ name: 'Theo Test', admin: false });
     suchen('12345', []);
     http.expectOne((r) => r.url.endsWith('/ekeys/12345')).flush([{ ekeyid: '12345', zustand: 'gesperrt', besitzer: 'verloren' }]);
     fixture.detectChanges();
 
-    expect(seite.textContent).toContain('keinen Pfand auszahlen');
+    expect(seite.textContent).toContain('kein Pfand ausgezahlt');
+    const knopf = () => Array.from(seite.querySelectorAll('button')).some((b) => b.textContent!.includes('Zurück nehmen'));
+    expect(knopf()).toBeFalse();
+
+    benutzer.set({ name: 'Ada Test', admin: true });
+    fixture.detectChanges();
+    expect(knopf()).toBeTrue();
   });
 });

@@ -1,4 +1,5 @@
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
+import { AnmeldungService } from '../anmeldung/anmeldung.service';
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {Ekey} from "../../models/ekey.model";
 import {Ausleihe} from "../../models/ausleihe.model";
@@ -13,6 +14,7 @@ import {environment} from "../../environments/environment";
     standalone: false
 })
 export class RueckgabeComponent {
+  protected readonly benutzer = inject(AnmeldungService).benutzer;
   rueckgabe = new FormGroup({
       rueckgabeNachMatrNr: new FormControl<boolean | undefined>(undefined, [
         Validators.required

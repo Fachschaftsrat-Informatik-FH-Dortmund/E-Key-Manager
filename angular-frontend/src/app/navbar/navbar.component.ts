@@ -1,6 +1,6 @@
-import {Component} from '@angular/core';
-import {AngularFireAuth} from "@angular/fire/compat/auth";
-import {Router} from "@angular/router";
+import { Component, inject } from '@angular/core';
+
+import { AnmeldungService } from '../anmeldung/anmeldung.service';
 
 @Component({
     selector: 'app-navbar',
@@ -9,15 +9,5 @@ import {Router} from "@angular/router";
     standalone: false
 })
 export class NavbarComponent {
-  user$ = this.auth.user;
-
-  constructor(
-    private auth: AngularFireAuth,
-    private router: Router,
-  ) { }
-
-
-  logOut():void {
-    this.auth.signOut().then(() => this.router.navigateByUrl('/auth'));
-  }
+  protected readonly anmeldung = inject(AnmeldungService);
 }

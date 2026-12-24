@@ -54,15 +54,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: angular-frontend/package-lock.json
       - run: npm ci
       - run: npm run build
-      # Alle 10 Karma-Tests scheitern im Bestand an fehlenden Providern. Etappe 2
-      # des Umbauplans ersetzt sie, dann gehört hier `npm test` hin.
-      - name: Hinweis auf fehlende Frontend-Tests
-        run: echo "::warning title=Frontend-Tests laufen nicht::Die 10 vorhandenen Karma-Tests scheitern und werden in Etappe 2 ersetzt (docs/umbauplan.md)."
+      - run: npm test
 
   # Nur Bericht: Der Bestand hat bereits bekannte Lücken und wird abgelöst.
   # Das Protokoll ist öffentlich, deshalb nur Anzahlen. Einzelheiten lokal mit `npm audit`.

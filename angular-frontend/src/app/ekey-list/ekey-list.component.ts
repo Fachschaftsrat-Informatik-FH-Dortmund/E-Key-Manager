@@ -1,4 +1,5 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, inject} from '@angular/core';
+import { AnmeldungService } from '../anmeldung/anmeldung.service';
 import { Ekey } from "../../models/ekey.model";
 import { HttpClient } from "@angular/common/http";
 import { Observable} from "rxjs";
@@ -12,6 +13,7 @@ import {environment} from "../../environments/environment";
 })
 export class EkeyListComponent implements OnInit{
   readonly ROOT_URL = environment.REST_URL+'/ekeys/'
+  protected readonly benutzer = inject(AnmeldungService).benutzer;
   ekeys: Observable<Ekey[]> | undefined;
   constructor(private http: HttpClient) { }
 
