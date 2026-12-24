@@ -12,7 +12,7 @@ Sicherheitslücken in Code, Commits, Issues oder PR-Texten.
 | Ordner | Inhalt |
 |---|---|
 | `backend/` | Neues Backend, ASP.NET Core auf .NET 10, mit xUnit-Tests |
-| `angular-frontend/` | Oberfläche, derzeit Angular 19 |
+| `angular-frontend/` | Oberfläche, Angular 22 |
 | `restapi/`, `vertragseite/`, `db.sql` | Altbestand, produktiv im Einsatz. **Nicht ändern**, entfällt nach der Umstellung |
 
 ## Befehle
@@ -28,7 +28,7 @@ dotnet restore -p:PaketpruefungVerbindlich=true   # Paketprüfung wie in der CI
 cd angular-frontend
 npm ci
 npm run build
-npm test                                          # braucht Chrome
+npm test
 npm run anmeldung                                 # Test-Anmeldung statt Authentik, siehe README
 ```
 

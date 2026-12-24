@@ -3,10 +3,11 @@ import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {Ausleihe} from "../../models/ausleihe.model";
 import {Ekey} from "../../models/ekey.model";
 import { HttpClient } from "@angular/common/http";
-import {FormBuilder, Validators} from "@angular/forms";
+import { FormBuilder, Validators, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import {Router} from "@angular/router";
 import { MeldungenService } from '../meldungen/meldungen.service';
 import { environment } from '../../environments/environment';
+import { NgClass } from '@angular/common';
 
 
 @Component({
@@ -14,7 +15,7 @@ import { environment } from '../../environments/environment';
     templateUrl: './ausleihe.component.html',
     styleUrl: './ausleihe.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [FormsModule, ReactiveFormsModule, NgClass]
 })
 export class AusleiheComponent {
   readonly ROOT_URL = environment.REST_URL;

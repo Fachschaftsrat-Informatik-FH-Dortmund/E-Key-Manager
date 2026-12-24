@@ -9,8 +9,7 @@ import { environment } from '../../environments/environment';
     selector: 'app-dashboard',
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class DashboardComponent {
   readonly ROOT_URL= environment.REST_URL+"/ekeys/"

@@ -1,6 +1,6 @@
 import {Component, inject, TemplateRef, ChangeDetectionStrategy} from '@angular/core';
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
-import { FormControl, FormGroup, Validators} from "@angular/forms";
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
 import { MeldungenService } from '../../meldungen/meldungen.service';
 import {environment} from "../../../environments/environment";
@@ -10,7 +10,7 @@ import {environment} from "../../../environments/environment";
     templateUrl: './entsperr-ekey-modal.component.html',
     styleUrl: './entsperr-ekey-modal.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [FormsModule, ReactiveFormsModule]
 })
 export class EntsperrEkeyModalComponent {
   private modalService = inject(NgbModal);

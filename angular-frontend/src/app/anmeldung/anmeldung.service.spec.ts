@@ -1,24 +1,24 @@
 import { Location } from '@angular/common';
-import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { LoginResponse, OidcSecurityService } from 'angular-auth-oidc-client';
 import { BehaviorSubject, of, throwError } from 'rxjs';
+import type { Mock } from 'vitest';
 
 import { nurAngemeldet } from './anmeldung.guard';
 import { AnmeldungService } from './anmeldung.service';
 import { sitzungInterceptor } from './sitzung.interceptor';
 
-@Component({ changeDetection: ChangeDetectionStrategy.Eager,
- template: 'Leerseite' })
+@Component({ template: 'Leerseite' })
 class Leerseite {}
 
 describe('Anmeldung', () => {
   const angemeldet = { isAuthenticated: true } as LoginResponse;
-  let oidc: jasmine.SpyObj<OidcSecurityService>;
+  let oidc: Record<'checkAuth' | 'authorize' | 'preloadAuthWellKnownDocument' | 'logoffAndRevokeTokens' | 'logoff', Mock>;
   let status: BehaviorSubject<{ isAuthenticated: boolean }>;
   let http: HttpTestingController;
   let service: AnmeldungService;
@@ -26,14 +26,17 @@ describe('Anmeldung', () => {
   beforeEach(() => {
     sessionStorage.clear();
     status = new BehaviorSubject<{ isAuthenticated: boolean }>({ isAuthenticated: false });
-    oidc = jasmine.createSpyObj('OidcSecurityService',
-      ['checkAuth', 'authorize', 'preloadAuthWellKnownDocument', 'logoffAndRevokeTokens', 'logoff'],
-      { isAuthenticated$: status });
-    oidc.checkAuth.and.returnValue(of(angemeldet));
+    oidc = {
+      checkAuth: vi.fn(() => of(angemeldet)),
+      authorize: vi.fn(),
+      preloadAuthWellKnownDocument: vi.fn(),
+      logoffAndRevokeTokens: vi.fn(),
+      logoff: vi.fn(() => of(null)),
+    };
     TestBed.configureTestingModule({
       providers: [
-        { provide: OidcSecurityService, useValue: oidc },
-        provideHttpClient(withXhr(), withInterceptors([sitzungInterceptor])),
+        { provide: OidcSecurityService, useValue: { ...oidc, isAuthenticated$: status } },
+        provideHttpClient(withInterceptors([sitzungInterceptor])),
         provideHttpClientTesting(),
         provideRouter([
           { path: 'anmelden', component: Leerseite },
@@ -62,7 +65,7 @@ describe('Anmeldung', () => {
 
     expect(service.benutzer()).toBeNull();
     expect(service.hinweis()).toContain('keinen Zugriff');
-    expect(service.ohneZugriff()).toBeTrue();
+    expect(service.ohneZugriff()).toBe(true);
   });
 
   it('startet auch ohne erreichbares Backend', () => {
@@ -70,7 +73,7 @@ describe('Anmeldung', () => {
 
     expect(service.benutzer()).toBeNull();
     expect(service.hinweis()).toContain('nicht erreichbar');
-    expect(service.ohneZugriff()).toBeFalse();
+    expect(service.ohneZugriff()).toBe(false);
   });
 
   it('schickt ohne Anmeldung zur Anmeldeseite und danach zurück zum Ziel', async () => {
@@ -109,8 +112,7 @@ describe('Anmeldung', () => {
 
   it('widerruft beim Abmelden und meldet auch ab, wenn der Widerruf scheitert', () => {
     starten({ name: 'Theo Test', admin: false });
-    oidc.logoffAndRevokeTokens.and.returnValue(throwError(() => new Error('Widerruf')));
-    oidc.logoff.and.returnValue(of(null));
+    oidc.logoffAndRevokeTokens.mockReturnValue(throwError(() => new Error('Widerruf')));
 
     service.abmelden();
 
@@ -120,7 +122,7 @@ describe('Anmeldung', () => {
   });
 
   it('verweist auf Papier, wenn Authentik ausfällt', () => {
-    oidc.preloadAuthWellKnownDocument.and.returnValue(throwError(() => new Error('weg')));
+    oidc.preloadAuthWellKnownDocument.mockReturnValue(throwError(() => new Error('weg')));
 
     service.anmelden();
 

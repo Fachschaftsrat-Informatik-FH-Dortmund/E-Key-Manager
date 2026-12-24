@@ -7,7 +7,7 @@
     "anmeldung": "node test-anmeldung/server.mjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test --watch=false --browsers=ChromeHeadless"
+    "test": "ng test --watch=false"
   },
   "private": true,
   "dependencies": {
@@ -16,7 +16,6 @@
     "@angular/core": "^22.3.4",
     "@angular/forms": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
-    "@angular/platform-browser-dynamic": "^22.3.4",
     "@angular/router": "^22.3.4",
     "@ng-bootstrap/ng-bootstrap": "^21.0.0",
     "@popperjs/core": "^2.11.8",
@@ -29,19 +28,13 @@
     "zone.js": "~0.15.1"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^22.3.2",
+    "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
     "@angular/localize": "^22.3.4",
     "@types/file-saver": "^2.0.7",
-    "@types/jasmine": "~5.1.0",
-    "istanbul-lib-instrument": "^6.0.3",
-    "jasmine-core": "~5.1.0",
-    "karma": "~6.4.0",
-    "karma-chrome-launcher": "~3.2.0",
-    "karma-coverage": "~2.2.0",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~6.0.3"
+    "jsdom": "^31.3.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.0"
   }
 }

@@ -1,6 +1,6 @@
 import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
 import { AnmeldungService } from '../anmeldung/anmeldung.service';
-import {FormControl, FormGroup, Validators} from "@angular/forms";
+import { FormControl, FormGroup, Validators, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import {Ekey} from "../../models/ekey.model";
 import {Ausleihe} from "../../models/ausleihe.model";
 import { HttpClient } from "@angular/common/http";
@@ -12,7 +12,7 @@ import {environment} from "../../environments/environment";
     templateUrl: './rueckgabe.component.html',
     styleUrl: './rueckgabe.component.css',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    imports: [FormsModule, ReactiveFormsModule]
 })
 export class RueckgabeComponent {
   protected readonly benutzer = inject(AnmeldungService).benutzer;

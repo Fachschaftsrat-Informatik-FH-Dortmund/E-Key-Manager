@@ -10,8 +10,7 @@ import {environment} from "../../environments/environment";
     selector: 'app-rueckmeldung',
     templateUrl: './rueckmeldung.component.html',
     styleUrl: './rueckmeldung.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    changeDetection: ChangeDetectionStrategy.Eager
 })
 export class RueckmeldungComponent {
   constructor(private http: HttpClient) {
