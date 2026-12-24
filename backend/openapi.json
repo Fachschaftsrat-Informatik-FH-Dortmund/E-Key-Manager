@@ -46,6 +46,54 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "E-Key anlegen, immer im Bestand des FSR. Nur Admins.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NeuerEkey"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ekey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/ekeys/{ekeyId}": {
@@ -74,6 +122,115 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "Berechtigung und Notiz ändern. Nur Admins.",
+        "parameters": [
+          {
+            "name": "ekeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EkeyAenderung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ekey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "E-Key ohne Ausleihen löschen. Nur Admins.",
+        "parameters": [
+          {
+            "name": "ekeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "Not Found",
@@ -272,6 +429,166 @@
           }
         }
       }
+    },
+    "/api/ekeys/{ekeyId}/sperren": {
+      "post": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "E-Key sperren. Eine offene Ausleihe endet, das Pfand wird einbehalten.",
+        "parameters": [
+          {
+            "name": "ekeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ekey"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ekeys/{ekeyId}/zuruecknehmen": {
+      "post": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "Gesperrten E-Key wieder in den Bestand nehmen, er bleibt gesperrt. Nur Admins.",
+        "parameters": [
+          {
+            "name": "ekeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ekey"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ekeys/{ekeyId}/entsperren": {
+      "post": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "Gesperrten E-Key im Bestand wieder freigeben. Nur Admins.",
+        "parameters": [
+          {
+            "name": "ekeyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entsperrung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ekey"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -392,6 +709,24 @@
           }
         }
       },
+      "EkeyAenderung": {
+        "required": [
+          "berechtigung"
+        ],
+        "type": "object",
+        "properties": {
+          "berechtigung": {
+            "$ref": "#/components/schemas/Berechtigung"
+          },
+          "notiz": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Ersetzt die bisherige Notiz, ohne Angabe wird sie gelöscht."
+          }
+        }
+      },
       "EkeyMitVerlauf": {
         "required": [
           "ekey",
@@ -414,6 +749,18 @@
             "items": {
               "$ref": "#/components/schemas/VorgangAntwort"
             }
+          }
+        }
+      },
+      "Entsperrung": {
+        "type": "object",
+        "properties": {
+          "notiz": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Ersetzt die bisherige Notiz, ohne Angabe wird sie gelöscht."
           }
         }
       },
@@ -462,6 +809,30 @@
             "type": "boolean",
             "description": "Nötig, wenn zur Matrikelnummer andere Daten gespeichert sind (student_weicht_ab).",
             "default": false
+          }
+        }
+      },
+      "NeuerEkey": {
+        "required": [
+          "ekeyId",
+          "berechtigung"
+        ],
+        "type": "object",
+        "properties": {
+          "ekeyId": {
+            "type": "string"
+          },
+          "berechtigung": {
+            "$ref": "#/components/schemas/Berechtigung"
+          },
+          "zustand": {
+            "$ref": "#/components/schemas/Zustand"
+          },
+          "notiz": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
