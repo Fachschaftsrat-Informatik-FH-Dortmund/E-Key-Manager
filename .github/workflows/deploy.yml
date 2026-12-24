@@ -1,0 +1,90 @@
+name: Ausliefern
+
+# Einrichtung und Ablauf: deploy/README.md.
+#
+# Kein pull_request, pull_request_target oder workflow_run: Code aus einem Pull Request
+# darf nie in die Nähe des Deploy-Schlüssels kommen.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ausliefern
+  cancel-in-progress: false
+
+jobs:
+  # Baut und testet ohne Zugriff auf Geheimnisse, denn hier laufen Skripte fremder Pakete.
+  paket:
+    name: Paket bauen
+    # Nach einem Push nur, wenn die Repository-Variable gesetzt ist. Bis dahin von Hand.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.AUSLIEFERN_NACH_PUSH == 'ja')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - name: Oberfläche
+        working-directory: angular-frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Backend
+        working-directory: backend
+        run: |
+          dotnet test -c Release
+          dotnet publish src/EKeyManager.Backend -c Release -o ../paket/backend
+      - name: Zusammenstellen
+        run: |
+          mv angular-frontend/dist/e-key-manager/browser paket/oberflaeche
+          tar -czf paket.tar.gz -C paket backend oberflaeche
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paket
+          path: paket.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+
+  ausliefern:
+    name: Auf den Server
+    needs: paket
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Wartet auf die Freigabe. Die Secrets gehören dieser Umgebung und nicht dem Repo.
+    environment: production
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: paket
+      - name: Übertragen und umschalten
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          ZIEL: ${{ secrets.DEPLOY_ZIEL }}
+        run: |
+          : "${SSH_KEY:?Secret fehlt, siehe deploy/README.md}" "${KNOWN_HOSTS:?Secret fehlt}" "${ZIEL:?Secret fehlt}"
+          umask 077
+          printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/schluessel"
+          printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          # Der Schlüssel darf auf dem Server nur ekey-ausliefern starten, ein Befehl ist nicht nötig.
+          ssh -T -i "$RUNNER_TEMP/schluessel" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            "$ZIEL" < paket.tar.gz
+      - name: Schlüssel entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/schluessel"

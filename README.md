@@ -30,6 +30,8 @@ backend (neu, ASP.NET Core auf .NET 10)
 - Einstellungen kommen aus Umgebungsvariablen (`Abschnitt__Name`), Geheimnisse lokal aus User Secrets:
   `dotnet user-secrets set "Abschnitt:Name" "Wert" --project src/EKeyManager.Backend`
 
+Auslieferung und Betrieb auf dem Server: [deploy/README.md](deploy/README.md)
+
 # I need help
 - Im Wiki findest du einige Hilfreiche Seiten
 - Ansonsten Frag Jan (Graylay) oder Tobi (tobi-blazor)
