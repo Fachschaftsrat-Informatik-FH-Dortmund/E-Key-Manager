@@ -25,7 +25,7 @@ public class MigrationTests(PostgresServer server)
     }
 
     [Fact]
-    public async Task Alle_Migrationen_zusammen_ergaenzen_nur_den_Index()
+    public async Task Alle_Migrationen_zusammen_ergaenzen_nur_Index_und_Protokoll()
     {
         var db = await MitVerlauf();
         var (schema, daten) = (await Schema.Vollstaendig(db), await Schema.Daten(db));
@@ -33,7 +33,7 @@ public class MigrationTests(PostgresServer server)
         await db.Migrieren();
 
         var danach = await Schema.Vollstaendig(db);
-        Assert.Equal([Schema.Index], danach.Except(schema));
+        Assert.Equal([Schema.Index], danach.Except(schema).Where(zeile => !zeile.Contains("vorgang")));
         Assert.Empty(schema.Except(danach));
         Assert.Equal(daten, await Schema.Daten(db));
     }
@@ -50,7 +50,7 @@ public class MigrationTests(PostgresServer server)
         await db.Migrieren();
 
         Assert.Equal(["20250101000000_Kasse|9.0.0"], await db.Zeilen("""SELECT * FROM "__EFMigrationsHistory" """));
-        Assert.Equal(2, (await Angewendet(db)).Length);
+        Assert.Equal(3, (await Angewendet(db)).Length);
     }
 
     [Fact]
@@ -95,11 +95,11 @@ public class MigrationTests(PostgresServer server)
         await db.Migrieren();
 
         Assert.Equal(schema, await Schema.Vollstaendig(db));
-        Assert.Equal(2, (await Angewendet(db)).Length);
+        Assert.Equal(3, (await Angewendet(db)).Length);
     }
 
     [Fact]
-    public async Task Rueckweg_entfernt_nur_den_Index_und_loescht_nie_den_Bestand()
+    public async Task Rueckweg_entfernt_nur_Neues_und_loescht_nie_den_Bestand()
     {
         var db = await MitVerlauf();
         var (schema, daten) = (await Schema.Vollstaendig(db), await Schema.Daten(db));

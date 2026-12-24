@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace EKeyManager.Backend.Infrastructure;
@@ -58,7 +59,8 @@ public sealed class FehlerHandler(IProblemDetailsService problemDetails, ILogger
     public async ValueTask<bool> TryHandleAsync(
         HttpContext http, Exception exception, CancellationToken cancellationToken)
     {
-        var problem = exception switch
+        var ursache = exception is DbUpdateException { InnerException: { } innere } ? innere : exception;
+        var problem = ursache switch
         {
             ApiException api => new ProblemDetails
             {
@@ -70,6 +72,13 @@ public sealed class FehlerHandler(IProblemDetailsService problemDetails, ILogger
             // Ein Nullzeichen in der Eingabe, das PostgreSQL in Texten nicht speichern kann.
             PostgresException { SqlState: PostgresErrorCodes.CharacterNotInRepertoire } =>
                 new ProblemDetails { Status = StatusCodes.Status400BadRequest },
+            // Zwei Anfragen haben dasselbe angelegt. Doppelte Buchungen der Kasse sind dagegen ein Datenfehler.
+            PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, TableName: "ekey" or "student" or "ausleihe" } =>
+                new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "Jemand anderes war gleichzeitig schneller. Bitte neu laden.",
+                },
             _ => new ProblemDetails { Status = StatusCodes.Status500InternalServerError },
         };
 

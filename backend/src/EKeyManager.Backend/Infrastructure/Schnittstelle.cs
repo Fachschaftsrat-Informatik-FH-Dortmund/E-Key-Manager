@@ -17,6 +17,8 @@ public static class Schnittstelle
             json.RespectRequiredConstructorParameters = true;
         });
 
+        builder.Services.AddValidation();
+
         // Nur für backend/openapi.json, der Dienst selbst liefert die Beschreibung nicht aus.
         builder.Services.AddOpenApi(optionen => optionen.AddDocumentTransformer((dokument, _, _) =>
         {

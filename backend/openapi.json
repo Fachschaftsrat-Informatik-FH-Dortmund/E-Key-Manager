@@ -53,7 +53,7 @@
         "tags": [
           "E-Key-Manager"
         ],
-        "summary": "Ein E-Key mit allen Ausleihen, neueste zuerst.",
+        "summary": "Ein E-Key mit allen Ausleihen und Vorgängen, neueste zuerst.",
         "parameters": [
           {
             "name": "ekeyId",
@@ -119,6 +119,64 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "E-Key ausleihen und 25 € Pfand buchen. Legt den Studenten bei Bedarf an.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NeueAusleihe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AusleiheAntwort"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/ausleihen/suche": {
@@ -153,6 +211,57 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ausleihen/{ausleihNr}/rueckgabe": {
+      "post": {
+        "tags": [
+          "E-Key-Manager"
+        ],
+        "summary": "E-Key zurücknehmen und das Pfand als ausgezahlt buchen.",
+        "parameters": [
+          {
+            "name": "ausleihNr",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AusleiheAntwort"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -286,7 +395,8 @@
       "EkeyMitVerlauf": {
         "required": [
           "ekey",
-          "ausleihen"
+          "ausleihen",
+          "vorgaenge"
         ],
         "type": "object",
         "properties": {
@@ -297,6 +407,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AusleiheAntwort"
+            }
+          },
+          "vorgaenge": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VorgangAntwort"
             }
           }
         }
@@ -316,6 +432,36 @@
           },
           "admin": {
             "type": "boolean"
+          }
+        }
+      },
+      "NeueAusleihe": {
+        "required": [
+          "ekeyId",
+          "student",
+          "hatStudienbescheinigung"
+        ],
+        "type": "object",
+        "properties": {
+          "ekeyId": {
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/StudentEingabe"
+          },
+          "hatStudienbescheinigung": {
+            "type": "boolean"
+          },
+          "notiz": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "stammdatenErsetzen": {
+            "type": "boolean",
+            "description": "Nötig, wenn zur Matrikelnummer andere Daten gespeichert sind (student_weicht_ab).",
+            "default": false
           }
         }
       },
@@ -379,6 +525,30 @@
           }
         }
       },
+      "StudentEingabe": {
+        "required": [
+          "matrikelnummer",
+          "vorname",
+          "nachname",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "matrikelnummer": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vorname": {
+            "type": "string"
+          },
+          "nachname": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
       "Suche": {
         "type": "object",
         "properties": {
@@ -405,6 +575,47 @@
             "default": false
           }
         }
+      },
+      "VorgangAntwort": {
+        "required": [
+          "zeit",
+          "art",
+          "ausleihNr",
+          "benutzerName"
+        ],
+        "type": "object",
+        "properties": {
+          "zeit": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "art": {
+            "$ref": "#/components/schemas/VorgangArt"
+          },
+          "ausleihNr": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "benutzerName": {
+            "type": "string"
+          }
+        }
+      },
+      "VorgangArt": {
+        "enum": [
+          "ausleihe",
+          "rueckgabe",
+          "sperrung",
+          "entsperrung",
+          "gesperrt_zurueckgenommen",
+          "ekey_angelegt",
+          "ekey_geaendert",
+          "ekey_geloescht",
+          "student_geaendert"
+        ]
       },
       "Zustand": {
         "enum": [

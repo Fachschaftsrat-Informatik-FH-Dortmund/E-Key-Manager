@@ -43,6 +43,8 @@ public sealed class PostgresServer : IAsyncLifetime
 
         await Ausfuehren("postgres", $"CREATE DATABASE {BestandMigriert} TEMPLATE {Bestand}");
         await new TestDatenbank(Verbindung(BestandMigriert)).Migrieren();
+        await Ausfuehren(BestandMigriert, await Datei("datenbankrolle.sql"));
+        await Ausfuehren(BestandMigriert, $"ALTER ROLE ekey_dienst PASSWORD '{TestDatenbank.Dienstpasswort}'");
     }
 
     public ValueTask DisposeAsync() => container.DisposeAsync();

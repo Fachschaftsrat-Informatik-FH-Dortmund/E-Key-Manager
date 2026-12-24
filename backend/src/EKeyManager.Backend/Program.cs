@@ -41,6 +41,7 @@ var api = app.MapGroup("/api").WithTags("E-Key-Manager");
 api.MapIch();
 api.MapEkeysLesen();
 api.MapAusleihenLesen();
+api.MapAusleihenBuchen();
 
 app.Run();
 return 0;

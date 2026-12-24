@@ -10,7 +10,7 @@ public static class EkeysLesen
     public static void MapEkeysLesen(this IEndpointRouteBuilder api)
     {
         api.MapGet("/ekeys", Alle).WithSummary("Ganzer Bestand, nach E-Key-ID sortiert.");
-        api.MapGet("/ekeys/{ekeyId}", Einer).WithSummary("Ein E-Key mit allen Ausleihen, neueste zuerst.")
+        api.MapGet("/ekeys/{ekeyId}", Einer).WithSummary("Ein E-Key mit allen Ausleihen und Vorgängen, neueste zuerst.")
             .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
@@ -23,8 +23,12 @@ public static class EkeysLesen
             ?? throw new ApiException(404, "ekey_unbekannt", "Diesen E-Key gibt es nicht.");
         var ausleihen = await db.Ausleihen.Where(a => a.EkeyId == ekeyId)
             .OrderByDescending(a => a.AusleihNr).Select(AusleiheAntwort.Aus).ToListAsync(abbruch);
-        return new EkeyMitVerlauf(ekey, ausleihen);
+        var vorgaenge = await db.Vorgaenge.Where(v => v.EkeyId == ekeyId).OrderByDescending(v => v.VorgangNr)
+            .Select(v => new VorgangAntwort(v.Zeit, v.Art, v.AusleihNr, v.BenutzerName)).ToListAsync(abbruch);
+        return new EkeyMitVerlauf(ekey, ausleihen, vorgaenge);
     }
 
-    public sealed record EkeyMitVerlauf(Ekey Ekey, List<AusleiheAntwort> Ausleihen);
+    public sealed record EkeyMitVerlauf(Ekey Ekey, List<AusleiheAntwort> Ausleihen, List<VorgangAntwort> Vorgaenge);
+
+    public sealed record VorgangAntwort(DateTimeOffset Zeit, VorgangArt Art, int? AusleihNr, string BenutzerName);
 }

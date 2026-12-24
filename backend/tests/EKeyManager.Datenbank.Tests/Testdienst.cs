@@ -11,7 +11,7 @@ namespace EKeyManager.Datenbank.Tests;
 internal sealed class Testdienst(TestDatenbank db) : IAsyncDisposable
 {
     private readonly WebApplicationFactory<Program> fabrik = new WebApplicationFactory<Program>().WithWebHostBuilder(
-        host => host.UseSetting("ConnectionStrings:Ekey", db.Verbindungszeichenfolge)
+        host => host.UseSetting("ConnectionStrings:Ekey", db.Dienstverbindung)
             .ConfigureTestServices(Testanmeldung.Einrichten));
 
     private static CancellationToken Abbruch => TestContext.Current.CancellationToken;

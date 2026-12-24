@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
@@ -53,7 +54,7 @@ public class RoutenrechteTests(WebApplicationFactory<Program> factory) : IClassF
     private static async Task<HttpStatusCode?> Abgelehnt(HttpClient client, string route, string? token)
     {
         var teile = route.Split(' ');
-        using var anfrage = new HttpRequestMessage(new HttpMethod(teile[0]), teile[1].Replace("{", "").Replace("}", ""));
+        using var anfrage = new HttpRequestMessage(new HttpMethod(teile[0]), Regex.Replace(teile[1], "{[^}]*}", "1"));
         anfrage.Headers.Authorization = token is null ? null : new AuthenticationHeaderValue("Bearer", token);
         var status = (await client.SendAsync(anfrage, TestContext.Current.CancellationToken)).StatusCode;
         return status is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden ? status : null;

@@ -1,10 +1,11 @@
+using EKeyManager.Backend.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 
 namespace EKeyManager.Backend.Datenbank;
 
 /// <summary>
-/// Bildet die drei Tabellen des E-Key-Managers ab, mit den Namen aus <c>db.sql</c>.
+/// Bildet die Tabellen des E-Key-Managers ab, im Bestand mit den Namen aus <c>db.sql</c>.
 /// Die Tabellen der Kasse in derselben Datenbank gehören hier nicht hinein, sonst würden
 /// Migrationen sie ändern.
 /// </summary>
@@ -21,6 +22,16 @@ public sealed class EkeyDbContext(DbContextOptions<EkeyDbContext> options) : DbC
     public DbSet<Student> Studierende => Set<Student>();
 
     public DbSet<Ausleihe> Ausleihen => Set<Ausleihe>();
+
+    public DbSet<Vorgang> Vorgaenge => Set<Vorgang>();
+
+    /// <summary>
+    /// Liest den E-Key und hält ihn bis zum Ende der Transaktion fest, damit sich gleichzeitige
+    /// Vorgänge nicht überholen. Auch das alte Backend wartet darauf, weil es die Zeile ändert.
+    /// </summary>
+    public async Task<Ekey> EkeyFesthalten(string ekeyId) =>
+        (await Ekeys.FromSql($"SELECT * FROM ekey WHERE ekeyid = {ekeyId} FOR UPDATE").ToListAsync()).SingleOrDefault()
+        ?? throw new ApiException(404, "ekey_unbekannt", "Diesen E-Key gibt es nicht.");
 
     // EF legt sonst zu jedem Fremdschlüssel einen Index an, den es im Bestand nicht gibt.
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
@@ -77,6 +88,22 @@ public sealed class EkeyDbContext(DbContextOptions<EkeyDbContext> options) : DbC
                 .HasConstraintName("ausleihe_ekeyid_fkey").OnDelete(DeleteBehavior.NoAction);
             ausleihe.HasIndex(a => new { a.EkeyId, a.Ende }).IsUnique().HasDatabaseName("ausleihe_ekeyid_ende_key");
             ausleihe.HasIndex(a => a.EkeyId, IndexEineOffeneAusleihe).IsUnique().HasFilter("ende IS NULL");
+        });
+
+        modelBuilder.Entity<Vorgang>(vorgang =>
+        {
+            // Ohne Fremdschlüssel: Das Protokoll bleibt, wenn ein E-Key gelöscht wird.
+            vorgang.ToTable("vorgang", tabelle => tabelle.HasCheckConstraint("vorgang_art_check",
+                $"art IN ({string.Join(", ", Enum.GetValues<VorgangArt>().Select(art => $"'{Datenbankwerte.Text(art)}'"))})"));
+            vorgang.HasKey(v => v.VorgangNr).HasName("vorgang_pkey");
+            vorgang.Property(v => v.VorgangNr).HasColumnName("vorgangnr").UseIdentityAlwaysColumn();
+            vorgang.Property(v => v.Zeit).HasColumnName("zeit").HasDefaultValueSql("now()");
+            vorgang.Property(v => v.Art).HasColumnName("art").HasConversion(
+                wert => Datenbankwerte.Text(wert), text => Datenbankwerte.VorgangArt(text));
+            vorgang.Property(v => v.EkeyId).HasColumnName("ekeyid");
+            vorgang.Property(v => v.AusleihNr).HasColumnName("ausleihnr");
+            vorgang.Property(v => v.BenutzerId).HasColumnName("benutzer_id");
+            vorgang.Property(v => v.BenutzerName).HasColumnName("benutzer_name");
         });
     }
 }
