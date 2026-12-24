@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Npgsql;
 
 namespace EKeyManager.Backend.Infrastructure;
 
@@ -66,6 +67,9 @@ public sealed class FehlerHandler(IProblemDetailsService problemDetails, ILogger
                 Extensions = { ["code"] = api.Code },
             },
             BadHttpRequestException ungueltig => new ProblemDetails { Status = ungueltig.StatusCode },
+            // Ein Nullzeichen in der Eingabe, das PostgreSQL in Texten nicht speichern kann.
+            PostgresException { SqlState: PostgresErrorCodes.CharacterNotInRepertoire } =>
+                new ProblemDetails { Status = StatusCodes.Status400BadRequest },
             _ => new ProblemDetails { Status = StatusCodes.Status500InternalServerError },
         };
 

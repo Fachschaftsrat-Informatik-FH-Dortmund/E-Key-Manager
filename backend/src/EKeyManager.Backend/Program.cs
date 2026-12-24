@@ -1,6 +1,8 @@
 using System.Reflection;
 using EKeyManager.Backend.Anmeldung;
+using EKeyManager.Backend.Ausleihen;
 using EKeyManager.Backend.Datenbank;
+using EKeyManager.Backend.Ekeys;
 using EKeyManager.Backend.Infrastructure;
 
 var version = Assembly.GetExecutingAssembly()
@@ -13,6 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddGrundgeruest();
 builder.AddDatenbank();
 builder.AddAnmeldung();
+builder.AddSchnittstelle();
 
 var migrieren = args is ["migrieren"];
 if (migrieren)
@@ -31,11 +34,13 @@ if (migrieren)
 app.UseGrundgeruest();
 app.UseAnmeldung();
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok", version })).AllowAnonymous();
+app.MapGet("/health", () => Results.Ok(new { status = "ok", version })).AllowAnonymous().ExcludeFromDescription();
 app.MapDatenbankHealth();
 
-var api = app.MapGroup("/api");
+var api = app.MapGroup("/api").WithTags("E-Key-Manager");
 api.MapIch();
+api.MapEkeysLesen();
+api.MapAusleihenLesen();
 
 app.Run();
 return 0;
