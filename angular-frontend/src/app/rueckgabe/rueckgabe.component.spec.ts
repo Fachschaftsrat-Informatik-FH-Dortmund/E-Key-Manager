@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -18,7 +18,7 @@ describe('RueckgabeComponent', () => {
     TestBed.configureTestingModule({
       declarations: [RueckgabeComponent],
       imports: [ReactiveFormsModule],
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: AnmeldungService, useValue: { benutzer } }],
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), { provide: AnmeldungService, useValue: { benutzer } }],
     });
     fixture = TestBed.createComponent(RueckgabeComponent);
     seite = fixture.nativeElement;

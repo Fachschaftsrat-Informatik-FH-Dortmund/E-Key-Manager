@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { NgbToast } from '@ng-bootstrap/ng-bootstrap';
 
 import { MeldungenService } from './meldungen.service';
@@ -25,6 +25,7 @@ import { MeldungenService } from './meldungen.service';
       </ngb-toast>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'toast-container position-fixed bottom-0 end-0 p-3', 'aria-live': 'polite' },
 })
 export class MeldungenComponent {

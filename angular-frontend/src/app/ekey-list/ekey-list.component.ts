@@ -1,4 +1,4 @@
-import {Component, OnInit, inject} from '@angular/core';
+import {Component, OnInit, inject, ChangeDetectionStrategy} from '@angular/core';
 import { AnmeldungService } from '../anmeldung/anmeldung.service';
 import { Ekey } from "../../models/ekey.model";
 import { HttpClient } from "@angular/common/http";
@@ -9,6 +9,7 @@ import {environment} from "../../environments/environment";
     selector: 'app-ekey-list',
     templateUrl: './ekey-list.component.html',
     styleUrl: './ekey-list.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EkeyListComponent implements OnInit{

@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
 import { AnmeldungService } from '../anmeldung/anmeldung.service';
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {Ekey} from "../../models/ekey.model";
@@ -11,6 +11,7 @@ import {environment} from "../../environments/environment";
     selector: 'app-rueckgabe',
     templateUrl: './rueckgabe.component.html',
     styleUrl: './rueckgabe.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class RueckgabeComponent {

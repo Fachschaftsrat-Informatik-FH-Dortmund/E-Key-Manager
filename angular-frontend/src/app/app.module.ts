@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { NgModule, inject, provideAppInitializer } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
@@ -45,7 +45,7 @@ import { RueckmeldungComponent } from './rueckmeldung/rueckmeldung.component';
     MeldungenComponent,
   ],
   providers: [
-    provideHttpClient(withInterceptors([authInterceptor(), sitzungInterceptor])),
+    provideHttpClient(withXhr(), withInterceptors([authInterceptor(), sitzungInterceptor])),
     provideAuth({ config: oidc }),
     provideAppInitializer(() => inject(AnmeldungService).starten()),
   ],

@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 
 import {Ausleihe} from "../../models/ausleihe.model";
 import {Ekey} from "../../models/ekey.model";
@@ -13,6 +13,7 @@ import { environment } from '../../environments/environment';
     selector: 'app-ausleihe',
     templateUrl: './ausleihe.component.html',
     styleUrl: './ausleihe.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class AusleiheComponent {

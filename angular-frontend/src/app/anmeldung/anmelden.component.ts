@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { AnmeldungService } from './anmeldung.service';
 
 @Component({
   selector: 'app-anmelden',
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="row justify-content-center text-center">
       <div class="col col-sm-10 col-lg-5">

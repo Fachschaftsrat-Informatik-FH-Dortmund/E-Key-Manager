@@ -1,4 +1,4 @@
-import { Component, inject, TemplateRef } from '@angular/core';
+import { Component, inject, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import {FormControl, FormGroup, Validators} from "@angular/forms";
@@ -10,6 +10,7 @@ import {environment} from "../../../environments/environment";
     selector: 'app-create-ekey-modal',
     templateUrl: './create-ekey-modal.component.html',
     styleUrl: './create-ekey-modal.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CreateEkeyModalComponent {

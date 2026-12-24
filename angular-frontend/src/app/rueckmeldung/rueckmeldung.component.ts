@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { saveAs } from "file-saver";
 
 import { HttpClient } from "@angular/common/http";
@@ -10,6 +10,7 @@ import {environment} from "../../environments/environment";
     selector: 'app-rueckmeldung',
     templateUrl: './rueckmeldung.component.html',
     styleUrl: './rueckmeldung.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class RueckmeldungComponent {

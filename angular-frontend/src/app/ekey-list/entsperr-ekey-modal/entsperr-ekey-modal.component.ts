@@ -1,4 +1,4 @@
-import {Component, inject, TemplateRef} from '@angular/core';
+import {Component, inject, TemplateRef, ChangeDetectionStrategy} from '@angular/core';
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import { FormControl, FormGroup, Validators} from "@angular/forms";
 import { HttpClient } from "@angular/common/http";
@@ -9,6 +9,7 @@ import {environment} from "../../../environments/environment";
     selector: 'app-entsperr-ekey-modal',
     templateUrl: './entsperr-ekey-modal.component.html',
     styleUrl: './entsperr-ekey-modal.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class EntsperrEkeyModalComponent {

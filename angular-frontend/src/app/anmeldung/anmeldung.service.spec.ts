@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -12,7 +12,8 @@ import { nurAngemeldet } from './anmeldung.guard';
 import { AnmeldungService } from './anmeldung.service';
 import { sitzungInterceptor } from './sitzung.interceptor';
 
-@Component({ template: 'Leerseite' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,
+ template: 'Leerseite' })
 class Leerseite {}
 
 describe('Anmeldung', () => {
@@ -32,7 +33,7 @@ describe('Anmeldung', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: OidcSecurityService, useValue: oidc },
-        provideHttpClient(withInterceptors([sitzungInterceptor])),
+        provideHttpClient(withXhr(), withInterceptors([sitzungInterceptor])),
         provideHttpClientTesting(),
         provideRouter([
           { path: 'anmelden', component: Leerseite },
